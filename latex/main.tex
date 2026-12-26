@@ -1,0 +1,915 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.95in,headheight=14pt,headsep=10pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdfauthor={Keven Crick},
+  pdftitle={Beyond the Character Bound: Integer Projections and Signed Young Actions for Permutation Codes},
+  pdfsubject={Combinatorics (math.CO); Coding Theory; Formal Verification},
+  pdfkeywords={permutation codes, Cayley distance, Hamming distance, integer projections, signed Young subgroups, wreath products, Farkas infeasibility, isometry classification, Lean 4}
+]{hyperref}
+
+% Layout hygiene: prevent overfull boxes, orphaned floats past References, and wide bib gaps
+\emergencystretch=3em
+\setlength{\parskip}{0pt}
+\raggedbottom
+\makeatletter
+\def\fps@table{htbp}
+\def\fps@figure{htbp}
+\makeatother
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+\setlength{\bibsep}{2.5pt plus 0.5pt}
+
+% Reusable table column types
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{M}{>{\raggedright\arraybackslash}p{4.6cm}}
+
+% Section & caption styling
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{6pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{10pt plus 1.5pt minus 1pt}{4pt plus 0.5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{Beyond the Character Bound: Integer Projections and Signed Young Actions}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Author identity macros
+\newcommand{\KevenAuthorName}{Keven Crick}
+\newcommand{\KevenAuthorAffiliation}{Independent Researcher}
+\newcommand{\KevenAuthorEmail}{kevencrick@icloud.com}
+\newcommand{\KevenAuthorORCID}{0009-0005-1705-5205}
+\newcommand{\KevenAuthorBlock}{%
+  {\large \KevenAuthorName\par}%
+  \vspace{3pt}%
+  {\small \KevenAuthorAffiliation \quad\textperiodcentered\quad
+   \href{mailto:\KevenAuthorEmail}{\KevenAuthorEmail} \quad\textperiodcentered\quad
+   ORCID \href{https://orcid.org/\KevenAuthorORCID}{\KevenAuthorORCID}\par}%
+}
+
+% Standard macros
+\providecommand{\doi}[1]{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\code}[1]{\textup{\nolinkurl{#1}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\fix}{fix}
+\DeclareMathOperator{\cyc}{cyc}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\Aut}{Aut}
+
+% Palette for vector figures
+\definecolor{colBlue}{RGB}{32,84,147}
+\definecolor{colBlueFill}{RGB}{228,238,250}
+\definecolor{colTeal}{RGB}{18,116,117}
+\definecolor{colTealFill}{RGB}{226,243,242}
+\definecolor{colAmber}{RGB}{176,101,18}
+\definecolor{colAmberFill}{RGB}{252,240,222}
+\definecolor{colRed}{RGB}{165,38,48}
+\definecolor{colSlate}{RGB}{55,65,81}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\LARGE\bfseries Beyond the Character Bound:\\
+  Integer Projections and Signed Young Actions\\
+  for Permutation Codes\par}
+  \vspace{10pt}
+  \KevenAuthorBlock
+  \vspace{6pt}
+  {\small Version 1.0.0 \quad\textperiodcentered\quad December 26, 2026 \quad\textperiodcentered\quad DOI \doi{10.5281/zenodo.25662827} \quad\textperiodcentered\quad Concept DOI \doi{10.5281/zenodo.25662826} \quad\textperiodcentered\quad License: Apache-2.0\par}
+\end{center}
+
+\vspace{6pt}
+\begin{abstract}
+\noindent
+Classical linear-programming bounds for permutation codes on the symmetric group $S_n$ rely on the nonnegativity of irreducible character sums derived from the conjugacy association scheme. Although effective asymptotically, pure character relaxations ignore two fundamental discrete obstructions: integrality of coset-occupancy counts under finite $S_n$-actions and nonnegativity of uncovered-pair counts outside disjoint transposition balls. This paper develops a unified family of exact linear and fixed-size Farkas inequalities that move strictly beyond the character bound across both the Cayley transposition metric $d_C$ and the Hamming metric $d_H$, establishing sixteen sharpened frontier bounds and two exact settlements with complete isometry classifications.
+
+On $S_6$ under the Cayley metric, we establish the exact values $A_C(6,4) = 18$ (down from $20$) and $A_C(6,3) = 30$ (down $25\%$ from $40$), and classify all optimal codes up to the full isometry group $(S_6 \times S_6) \rtimes C_2$. Every optimal $(6,4)$ code is equidistant with $108$ unordered $(5,1)$-pairs and $45$ unordered $(4,2)$-pairs; the $74{,}880$ labeled optimal codes fall into $5$ left--right $S_6 \times S_6$ classes and $3$ full isometry classes (stabilizer orders $24, 60, 72$). For $(6,3)$, an exact parity-clique relaxation certifies $A_C(6,3) \le 32$ in Lean~4, exhaustive pinned clique elimination over all $12{,}544$ pinned even $16$-sets ($40$ orbits) excludes size $31$, and complete enumeration shows that all $43{,}459{,}200$ labeled optimal $30$-word codes partition into $114$ left--right classes and $57$ full isometry classes ($0$ inversion-fixed), split by parity as $15+15$ ($7$ classes), $16+14$ ($1$), $17+13$ ($10$), and $18+12$ ($39$).
+
+For larger lengths, combining quadratic integer-projection cuts $(r-a)(r-a-1) \ge 0$ on signed Young and wreath-product cosets, even-half parity compression for Cayley $d = 4$, uncovered-pair cross and hole inequalities (under distinct $d=4$ parity-half open-ball and $d=3$ full-$S_n$ closed-ball normalizations), a non-circular exact rigidity cut ($196/3 \notin \Z$) at $(8,4)$, and lifted $S_5$ $878$-profile local Hamming cuts yields tightened upper bounds for twelve Cayley parameters---including $A_C(7,3) \le 206$, $A_C(8,3) \le 1{,}289$, $A_C(9,3) \le 9{,}539$, $A_C(10,3) \le 75{,}164$, $A_C(11,3) \le 708{,}847$ (compared strictly against exact sphere-packing $11!/56 = 712{,}800$), $A_C(12,3) \le 7{,}032{,}237$, $A_C(7,4) \le 104$, $A_C(8,4) \le 671$, $A_C(9,4) \le 4{,}849$, and $A_C(10,4) \le 39{,}667$---and four Hamming parameters: $M(7,4) \le 504$, $M(8,4) \le 3{,}859$, $M(8,5) \le 892$, and $M(9,4) \le 32{,}127$ (with an explicit open-literature caveat noting that paywalled tables of Smith--Montemanni 2012 and Barta--Montemanni 2022 were not read directly). We also record explicit Cayley lower witnesses $A_C(7,3) \ge 126$, $A_C(7,4) \ge 63$, and $A_C(8,4) \ge 448$, together with a scoped $A_5$-coset collision budget ($X_5 \le 37{,}674$, $R \le 3{,}840$, $30 \mid R$) ruling out a $212$-root/$209$-tile marked-$S_4$ population at $N = 671$ ($R = 63{,}024$) while explicitly not excluding $A_C(8,4) = 671$ universally.
+
+Every exported linear and semidefinite relaxation is machine-checked across both \code{x86\_64} and \code{aarch64} Linux in pure-\code{Init} Lean~4.37.0 (zero Mathlib, zero \code{sorry}, zero \code{native\_decide}, zero \code{Float}, standard axioms \{\code{Classical.choice}, \code{Quot.sound}, \code{propext}\} only): $63/63$ locked theorems cover $40$ distinct exported instances ($23$ variable-size instances certified from both exact rational multipliers and active-set-projected floating-point solutions, plus $17$ fixed-size Farkas refutations), and every fixed-size refutation family is independently cross-checked by a clean-room second generator (with the parity-reduced $d=4$ exports matching as weighted row multisets with columns matched by cycle type while metadata, row order, and equality labels differ). We state the exact trust boundary separating what the Lean kernel certifies from the written code-to-SDP reductions, finite supplemental censuses, and exact-Python classification replays.
+\end{abstract}
+
+\section{Introduction, Prior Art, and Summary of Main Results}
+\label{sec:intro}
+
+A \emph{permutation code} of length $n$ and minimum distance $d$ with respect to a bi-invariant metric $\rho$ on the symmetric group $S_n$ is a subset $C \subseteq S_n$ such that $\rho(u,v) \ge d$ for all distinct $u, v \in C$. Two classical bi-invariant metrics dominate the extremal literature: the \emph{Hamming distance} $d_H(u,v) = \abs{\{i \in [n] : u(i) \ne v(i)\}}$, whose maximum code size is denoted $M(n,d)$, and the \emph{Cayley transposition distance} $d_C(u,v)$, defined as the minimum number of arbitrary transpositions whose product equals $u^{-1}v$, whose maximum code size is denoted $A_C(n,d)$. Early extremal investigations of $M(n,d)$ by Frankl and Deza~\cite{FranklDeza1977} established basic packing and divisibility barriers, while Delsarte's association-scheme framework~\cite{Delsarte1973} opened the way to linear-programming (LP) upper bounds on finite metric spaces.
+
+For permutation codes under the Hamming metric, Tarnanen~\cite{Tarnanen1999} formulated the conjugacy-class LP bound on $S_n$ using irreducible character tables, producing benchmark upper bounds such as $M(8,4) \le 4{,}135$ and $M(9,4) \le 32{,}989$. Bogaerts~\cite{Bogaerts2010} refined the LP approach with additional combinatorial inequalities, and Bogaerts and Dukes~\cite{BogaertsDukes2014} introduced Terwilliger-algebra semidefinite programming (SDP) bounds in the spirit of Schrijver~\cite{Schrijver2005}, tightening small parameters including $M(7,4) \le 535$. Computational lower-bound and maximum-clique studies by Smith and Montemanni~\cite{SmithMontemanni2012} and Barta and Montemanni~\cite{BartaMontemanni2022} compiled extensive tables for Hamming permutation codes (as explicitly noted below, paywalled Table~2 of~\cite{SmithMontemanni2012} and the paywalled PDF of~\cite{BartaMontemanni2022} were not read directly in our open-literature comparison). Under the Kendall $\tau$-metric, Abdollahi et~al.~\cite{Abdollahi2023} applied Young-subgroup coset projections to sharpen upper bounds. More recently, Abiad, Jaramillo-Velez, Morris, and Rosenthal~\cite{Abiad2026} developed spectral graph-theoretic bounds for permutation codes, tabulating Cayley upper bounds in their Table~2 for $n \in \{4,\dots,10,12\}$ (skipping $n = 11$), while Tseng and Yu~\cite{TsengYu2026} demonstrated the power of integer-projection capacity cuts for binary codes.
+
+In parallel, formal verification of rational dual certificates for coding-theory SDPs has matured rapidly. Hashimoto's \code{KernelSDP}~\cite{Hashimoto2026KernelSDP} established pure-kernel Lean~4 verification of denominator-bounded rational duals for constant-weight codes without Mathlib, and \code{metavert-io/lean-certificates}~\cite{Metavert2026LeanCert} developed Mathlib-based Lean~4 libraries for kernel-checked SOS/PSD certificates.
+
+In this paper, we systematically extend integer-projection inequalities, signed Young and wreath-product coset actions, parity-reduced transposition-ball hole cuts, local rigidity eliminations, and lifted $S_5$ local-profile cuts to both Cayley and Hamming permutation codes, coupling every LP/SDP bound and fixed-size Farkas refutation to a Mathlib-free pure-\code{Init} Lean~4.37.0 kernel verifier executed bit-identically on both \code{x86\_64} and \code{aarch64} Linux.
+
+\begin{theorem}[Exact $S_6$ Cayley Settlements and Complete Isometry Classifications]
+\label{thm:main-s6}
+Under the Cayley transposition metric on $S_6$, whose full isometry group is $(S_6 \times S_6) \rtimes C_2$ \textup{(left--right multiplication and inversion~\cite{Ganesan2015})}:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item $A_C(6,4) = 18$. Every optimal code of size $18$ is equidistant of Cayley distance $4$, with unordered pair spectrum $108$ of cycle type $(5,1)$ and $45$ of cycle type $(4,2)$. There are exactly $74{,}880$ labeled optimal codes, forming $5$ left--right $S_6 \times S_6$ orbits \textup{(stabilizer orders $24, 24, 60, 60, 36$)} that collapse under inversion into $3$ full $(S_6 \times S_6) \rtimes C_2$ isometry classes \textup{(stabilizer orders $24, 60, 72$)}.
+  \item $A_C(6,3) = 30$. A parity-clique relaxation certifies $A_C(6,3) \le 32$ in Lean~4.37.0, and exhaustive pinned clique search across all $12{,}544$ pinned even $16$-sets \textup{($40$ orbits)} excludes size $31$. There are exactly $43{,}459{,}200$ labeled optimal $30$-word codes, forming $114$ left--right $S_6 \times S_6$ orbits and $57$ full $(S_6 \times S_6) \rtimes C_2$ isometry classes \textup{($0$ fixed by inversion)}, distributed across parity splits $(15,15)$, $(16,14)$, $(17,13)$, and $(18,12)$ as $7, 1, 10$, and $39$ full classes respectively.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Frontier Cayley and Hamming Upper Bounds and Lower Witnesses]
+\label{thm:main-frontier}
+The following upper bounds hold unconditionally under the written code-to-SDP reductions of Sections~\ref{sec:foundations}--\ref{sec:holes-rigidity} together with their dual-ISA pure-\code{Init} Lean~4.37.0 SDP/LP certificates:
+\begin{align*}
+  A_C(7,3) &\le 206, & A_C(8,3) &\le 1{,}289, & A_C(9,3) &\le 9{,}539, & A_C(10,3) &\le 75{,}164, \\
+  A_C(11,3) &\le 708{,}847, & A_C(12,3) &\le 7{,}032{,}237, & A_C(7,4) &\le 104, & A_C(8,4) &\le 671, \\
+  A_C(9,4) &\le 4{,}849, & A_C(10,4) &\le 39{,}667, & M(7,4) &\le 504, & M(8,4) &\le 3{,}859, \\
+  M(8,5) &\le 892, & M(9,4) &\le 32{,}127. & & & &
+\end{align*}
+Furthermore, explicit exact-verified permutation codes establish the Cayley lower bounds $A_C(7,3) \ge 126$, $A_C(7,4) \ge 63$, and $A_C(8,4) \ge 448$.
+\end{theorem}
+
+Table~\ref{tab:frontier} summarizes all sixteen frontier parameters alongside their open-literature baselines, exact numerical reductions, Lean~4 certified values, and certification status. Figure~\ref{fig:tightening} visualizes the relative percentage reduction achieved across the Cayley ($d=3,4$) and Hamming ($d=4$) regimes.
+
+\begin{table}[htbp]
+\centering
+\caption{Frozen frontier upper and exact bounds for Cayley ($A_C$) and Hamming ($M$) permutation codes. Every integer difference $\Delta = \text{Baseline} - \text{Result}$ and relative reduction $\Delta/\text{Baseline}$ is exact. For $A_C(11,3)$, \cite{Abiad2026} Table~2 skips $n = 11$, so comparison is strictly against the exact sphere-packing bound $11!/56 = 712{,}800$. For Hamming bounds marked~$^*$, paywalled Table~2 of~\cite{SmithMontemanni2012} and the paywalled PDF of~\cite{BartaMontemanni2022} were not read directly (no-hit in open literature).}
+\label{tab:frontier}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}llrrrlY@{}}
+\toprule
+Metric & Target & Result & Lean & Baseline & Reduction & Method, Witnesses \& Verification \\
+\midrule
+Cayley & $A_C(6,3)$ & $= 30$ & $\le 32$ & $40$~\cite{Abiad2026} & $-10$ ($25.00\%$) & Lean $\le 32$ + exact exclusion of $31$; $57$ full classes \\
+Cayley & $A_C(6,4)$ & $= 18$ & $\le 18$ & $20$~\cite{Abiad2026} & $-2$ ($10.00\%$) & Lean $\le 18$ + $18$-word witness; $3$ full classes \\
+Cayley & $A_C(7,3)$ & $\le 206$ & $206$ & $213$~\cite{Abiad2026} & $-7$ ($3.29\%$) & Fixed-size Farkas (2-gen Lean); $L_{7,3} \ge 126$ \\
+Cayley & $A_C(7,4)$ & $\le 104$ & $104$ & $116$~\cite{Abiad2026} & $-12$ ($10.34\%$) & Even-half + $(5,1,1),(3,3,1)$ (2-gen Lean); $L_{7,4} \ge 63$ \\
+Cayley & $A_C(8,3)$ & $\le 1{,}289$ & $1{,}289$ & $1{,}334$~\cite{Abiad2026} & $-45$ ($3.37\%$) & Fixed-size Farkas + signed Young (2-gen Lean) \\
+Cayley & $A_C(8,4)$ & $\le 671$ & $671$ & $672$~\cite{Abiad2026} & $-1$ ($0.15\%$) & Base $672$ + $196/3$ rigidity (Lean); $L_{8,4} \ge 448$ \\
+Cayley & $A_C(9,3)$ & $\le 9{,}539$ & $9{,}539$ & $9{,}744$~\cite{Abiad2026} & $-205$ ($2.10\%$) & Closed-ball hole cuts (2-gen Lean); beats $9{,}574$ \\
+Cayley & $A_C(9,4)$ & $\le 4{,}849$ & $4{,}849$ & $5{,}040^\dagger$ & $-191$ ($3.79\%$) & Even-half + $(5,2,1,1)$ + hole $(9)$ (2-gen Lean) \\
+Cayley & $A_C(10,3)$ & $\le 75{,}164$ & $75{,}164$ & $75{,}600$~\cite{Abiad2026} & $-436$ ($0.58\%$) & Closed-ball hole cuts (2-gen Lean); beats $75{,}257$ \\
+Cayley & $A_C(10,4)$ & $\le 39{,}667$ & $39{,}667$ & $40{,}320^\dagger$ & $-653$ ($1.62\%$) & Even-half + holes $(6,4),(9,1)$ (2-gen Lean) \\
+Cayley & $A_C(11,3)$ & $\le 708{,}847$ & $708{,}847$ & $712{,}800^\ddagger$ & $-3{,}953$ ($0.55\%$) & Closed-ball hole cuts (2-gen Lean); $n{=}11$ omitted in~\cite{Abiad2026} \\
+Cayley & $A_C(12,3)$ & $\le 7{,}032{,}237$ & $7{,}032{,}237$ & $7{,}044{,}141$~\cite{Abiad2026} & $-11{,}904$ ($0.17\%$) & Closed-ball hole cuts (2-gen Lean); beats $7{,}042{,}002$ \\
+\midrule
+Hamming & $M(7,4)$ & $\le 504$ & $504$ & $535^*$~\cite{BogaertsDukes2014} & $-31$ ($5.79\%$) & Lifted $S_5$ $878$-profile cuts (2-gen Lean); beats $509$ \\
+Hamming & $M(8,4)$ & $\le 3{,}859$ & $3{,}859$ & $4{,}135^*$~\cite{Tarnanen1999} & $-276$ ($6.67\%$) & Lifted $S_5$ $878$-profile cuts (2-gen Lean); beats $3{,}906$ \\
+Hamming & $M(8,5)$ & $\le 892$ & $892$ & $898^{*\S}$ & $-6$ ($0.67\%$) & Fixed-size Farkas $N{=}893$ (2-gen Lean) \\
+Hamming & $M(9,4)$ & $\le 32{,}127$ & $32{,}127$ & $32{,}989^*$~\cite{Tarnanen1999} & $-862$ ($2.61\%$) & Lifted $S_5$ $878$-profile cuts (2-gen Lean); beats $32{,}190$ \\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+\raggedright\scriptsize
+$^\dagger$ Elementary even-half sphere-packing baseline $(n!/2)/\binom{n}{2}$ ($5{,}040$ for $n=9$; $40{,}320$ for $n=10$).
+$^\ddagger$ Exact sphere-packing bound $11!/(1 + \binom{11}{2}) = 11!/56 = 712{,}800$.
+$^\S$ Variable-size LP baseline ($898$) from our own character-plus-action relaxation; open-literature caveat~$^*$ applies.
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=0.90\textwidth,
+  height=8.6cm,
+  bar width=7.2pt,
+  xlabel={Relative Upper-Bound Tightening over Baseline (\%)},
+  xmin=0, xmax=32,
+  xtick={0,5,10,15,20,25,30},
+  ytick={0,1,2,3,4,5,6,7,8,9,10,11,12,13},
+  yticklabels={
+    $A_C(12{,}3)$,
+    $A_C(11{,}3)$,
+    $A_C(10{,}3)$,
+    $A_C(9{,}3)$,
+    $A_C(8{,}3)$,
+    $A_C(7{,}3)$,
+    $A_C(6{,}3)$ (exact),
+    $A_C(10{,}4)$,
+    $A_C(9{,}4)$,
+    $A_C(7{,}4)$,
+    $A_C(6{,}4)$ (exact),
+    $M(9{,}4)^*$,
+    $M(8{,}4)^*$,
+    $M(7{,}4)^*$
+  },
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  xmajorgrids=true,
+  grid style={dashed,gray!35},
+  nodes near coords,
+  every node near coord/.append style={font=\scriptsize, anchor=west, xshift=2pt},
+  point meta=explicit symbolic,
+  legend style={
+    at={(0.98,0.06)},
+    anchor=south east,
+    font=\footnotesize,
+    draw=gray!50,
+    fill=white
+  },
+  enlarge y limits=0.06,
+  bar shift=0pt
+]
+\addplot[fill=colBlue!80, draw=colBlue] coordinates {
+  (0.17,0)  [0.17\%]
+  (0.55,1)  [0.55\%]
+  (0.58,2)  [0.58\%]
+  (2.10,3)  [2.10\%]
+  (3.37,4)  [3.37\%]
+  (3.29,5)  [3.29\%]
+  (25.00,6) [25.00\% (exact 30)]
+};
+\addplot[fill=colTeal!80, draw=colTeal] coordinates {
+  (1.62,7)  [1.62\%]
+  (3.79,8)  [3.79\%]
+  (10.34,9) [10.34\%]
+  (10.00,10) [10.00\% (exact 18)]
+};
+\addplot[fill=colAmber!85, draw=colAmber] coordinates {
+  (2.61,11) [2.61\%]
+  (6.67,12) [6.67\%]
+  (5.79,13) [5.79\%]
+};
+\legend{Cayley $d=3$, Cayley $d=4$, Hamming $d=4^*$}
+\end{axis}
+\end{tikzpicture}
+\caption{Relative percentage reduction of frontier upper bounds relative to the baselines in Table~\ref{tab:frontier} (omitting $A_C(8,4)$ at $0.15\%$ and $M(8,5)$ at $0.67\%$ for readability; all sixteen deltas appear in Table~\ref{tab:frontier}). Asterisks denote Hamming parameters carrying the open-literature caveat on paywalled tables~\cite{SmithMontemanni2012,BartaMontemanni2022}.}
+\label{fig:tightening}
+\end{figure}
+\section{Metrics, Subcode Deletion, Parity Compression, and Character Positivity}
+\label{sec:foundations}
+
+This section establishes the self-contained algebraic and combinatorial reductions that map any permutation code $C \subseteq S_n$ to a feasible point of our linear and semidefinite relaxations. Throughout, permutations act on $[n] = \{1,\dots,n\}$ by composition, and the \emph{cycle type} of $g \in S_n$ is the integer partition $\mu \vdash n$ recording its cycle lengths in nonincreasing order (including $1$-cycles). Let $\cyc(g) = \ell(\mu)$ denote the number of cycles of $g$ and $\fix(g) = m_1(\mu)$ the number of fixed points. For a cycle type $t \vdash n$ with $m_j$ cycles of length $j$, the centralizer order and conjugacy-class cardinality in $S_n$ are
+\[
+  z_t \;=\; \prod_{j \ge 1} j^{m_j} m_j!,
+  \qquad\text{and}\qquad
+  b_t \;=\; \frac{n!}{z_t}.
+\]
+
+\subsection{Metric Weights and Subcode Deletion Monotonicity}
+
+\begin{proposition}[Cycle-Count Characterization and Bi-Invariance]
+\label{prop:metric}
+For any $u, v \in S_n$, write the relative permutation as $g = u^{-1}v$. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=1pt]
+  \item $d_H(u,v) = n - \fix(g)$ and $d_C(u,v) = n - \cyc(g)$.
+  \item Both $d_H$ and $d_C$ are invariant under left multiplication, right multiplication, and inversion on $S_n$; in particular, both depend only on the $S_n$-conjugacy class \textup{(cycle type)} of $u^{-1}v$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For Hamming distance, $u(i) = v(i)$ if and only if $(u^{-1}v)(i) = i$, giving $d_H(u,v) = n - \fix(g)$. For Cayley distance, multiplying any permutation $g$ on the right by a transposition $(a\;b)$ splits the cycle containing $a$ and $b$ into two cycles if $a, b$ lie in the same cycle, and joins their two cycles into one if they lie in distinct cycles. Thus every transposition changes $\cyc(g)$ by exactly $\pm 1$. Starting from the identity with $\cyc(\id) = n$, reaching $g$ requires at least $n - \cyc(g)$ transpositions. Conversely, every $j$-cycle $(c_1\;c_2\;\cdots\;c_j)$ factors into $j - 1$ transpositions $(c_1\;c_j)\cdots(c_1\;c_3)(c_1\;c_2)$, so $g$ is a product of $\sum (j-1) = n - \cyc(g)$ transpositions. Bi-invariance and inversion invariance follow because $(au)^{-1}(av) = u^{-1}v$, $(ua)^{-1}(va) = a^{-1}(u^{-1}v)a$, and $(u^{-1})^{-1}(v^{-1}) = u v^{-1} = u (v^{-1} u) u^{-1}$, all conjugate to $u^{-1}v$ or its inverse, which shares the same cycle type.
+\end{proof}
+
+\begin{proposition}[Ordered-Pair Mass and Subcode Deletion]
+\label{prop:deletion}
+Let $C \subseteq S_n$ be a code of size $\abs{C} = N$ and minimum distance at least $d$ under $d_C$ \textup{(respectively $d_H$)}. For each cycle type $t \vdash n$, define the ordered-pair count
+\[
+  x_t \;=\; \abs{\{(u,v) \in C \times C : u^{-1}v \in \mathrm{class}(t)\}}.
+\]
+Then $x_t \ge 0$ for all $t$, $x_{\id} = N$, $\sum_t x_t = N^2$, and $x_t = 0$ whenever $t \ne \id$ has weight less than $d$ \textup{(that is, $\ell(t) > n - d$ for $d_C$, or $m_1(t) > n - d$ for $d_H$)}. Moreover, if $C' \subseteq S_n$ has size $\abs{C'} \ge N$ and minimum distance at least $d$, then every $N$-element subset $C \subseteq C'$ has size exactly $N$ and minimum distance at least $d$; hence refuting the existence of a code of size $N$ establishes an unconditional upper bound $\le N - 1$.
+\end{proposition}
+
+\begin{proof}
+Immediate from the definitions: the diagonal pairs $(u,u)$ all have relative word $\id$ and contribute $x_{\id} = N$; off-diagonal pairs $(u,v)$ with $u \ne v$ have distance at least $d$, so only admissible nonidentity cycle types receive nonzero mass, and the total number of ordered pairs is $N^2$. Taking an arbitrary prescribed-size subset $C \subseteq C'$ of size $N$ \emph{before} forming any constraint that references $N$ preserves all pairwise distances without altering the metric. This yields an upper bound $\le N - 1$ and makes no claim of attainment.
+\end{proof}
+
+\subsection{Even-Half Parity Compression for Cayley Distance Four}
+
+For minimum Cayley distance $d = 4$, an elementary parity shift compresses every code into the alternating group $A_n$ without losing cardinality or distance.
+
+\begin{theorem}[Even-Half Parity Compression for Cayley $d = 4$]
+\label{thm:parity}
+Let $C_0 \subseteq S_n$ satisfy $d_C(u,v) \ge 4$ for all distinct $u, v \in C_0$. Fix any transposition $\tau \in S_n$, and define $\Phi_\tau : C_0 \to A_n$ by
+\[
+  \Phi_\tau(y) \;=\;
+  \begin{cases}
+    y & \text{if } y \in A_n,\\
+    y\tau & \text{if } y \in S_n \setminus A_n.
+  \end{cases}
+\]
+Then $\Phi_\tau$ is injective, and $C = \Phi_\tau(C_0) \subseteq A_n$ has size $\abs{C} = \abs{C_0}$ and minimum Cayley distance $d_C(C) \ge 4$. Consequently, when bounding $A_C(n,4)$, one may restrict the ordered-pair vector $x$ to the identity and even cycle types $t \vdash n$ with $n - \ell(t) \ge 4$, using $S_n$-conjugacy classes throughout.
+\end{theorem}
+
+\begin{proof}
+Let $u, v \in C_0$ be distinct. Three parity cases arise:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+  \item If $u, v \in A_n$, then $\Phi_\tau(u)^{-1}\Phi_\tau(v) = u^{-1}v$, so $d_C(\Phi_\tau(u), \Phi_\tau(v)) = d_C(u,v) \ge 4$.
+  \item If $u, v \in S_n \setminus A_n$, then $\Phi_\tau(u)^{-1}\Phi_\tau(v) = \tau^{-1}(u^{-1}v)\tau$, which is conjugate to $u^{-1}v$, so $d_C(\Phi_\tau(u), \Phi_\tau(v)) = d_C(u,v) \ge 4$.
+  \item If $u$ and $v$ have opposite parity, then $u^{-1}v$ is an odd permutation, so its Cayley weight $n - \cyc(u^{-1}v)$ is odd. Since $d_C(u,v) \ge 4$, we must have $d_C(u,v) \ge 5$. Multiplying one endpoint by the single transposition $\tau$ changes the cycle count by at most $1$, so $d_C(\Phi_\tau(u), \Phi_\tau(v)) \ge 5 - 1 = 4$.
+\end{enumerate}
+In all three cases $d_C(\Phi_\tau(u), \Phi_\tau(v)) \ge 4 > 0$, which simultaneously establishes injectivity of $\Phi_\tau$ and $d_C(C) \ge 4$. Finally, although certain even $S_n$-conjugacy classes split into two $A_n$-conjugacy classes, every $x_t$ sums ordered pairs over the full $S_n$-class $t$, so class splitting in $A_n$ leaves every count $x_t$ unchanged.
+\end{proof}
+
+\begin{remark}[Scope Guard for Parity Compression]
+\label{rem:parity-scope}
+Theorem~\ref{thm:parity} relies strictly on two properties specific to Cayley distance $d = 4$: that the parity of $d_C$ matches permutation sign, forcing mixed-parity distances to jump from $\ge 4$ to $\ge 5$, and that right multiplication by $\tau$ perturbs $d_C$ by at most $1$. Neither property holds for Hamming distance (where a single transposition can change $d_H$ by $2$, and $d_H = 4$ permits odd permutations such as $4$-cycles), nor for Cayley $d = 3$ (where mixed pairs can already sit at distance $3$, dropping to $2$ under $\tau$). Parity compression is therefore used \emph{exclusively} for Cayley $d = 4$ and never for Hamming codes or Cayley $d = 3$.
+\end{remark}
+
+\subsection{Unitary Character Rows and Recursive Permutation-Character Construction}
+
+\begin{theorem}[Character Positivity and Exact Recursive Table Generation]
+\label{thm:characters}
+Let $C \subseteq S_n$ be any finite code with ordered-pair count vector $x = (x_t)_{t \vdash n}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item For every complex irreducible representation $\rho_\lambda$ of $S_n$ with character $\chi_\lambda$,
+  \[
+    -\sum_{t \vdash n} \chi_\lambda(t)\, x_t \;\le\; 0.
+  \]
+  \item Order partitions $\lambda \vdash n$ in descending lexicographic order, and let $\pi_\lambda$ denote the permutation character of $S_n$ acting on ordered block decompositions of $[n]$ with block sizes $\lambda = (\lambda_1, \dots, \lambda_k)$. Recursively subtracting from $\pi_\lambda$ the integer multiples $\langle \pi_\lambda, \chi_\mu \rangle \chi_\mu$ for all previously constructed irreducible characters $\mu >_{\mathrm{lex}} \lambda$ yields a genuine integer character $\chi_\lambda$; testing $\langle \chi_\lambda, \chi_\lambda \rangle = 1$ certifies irreducibility and positivity without assuming orthogonality alone implies positivity.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), average any Hermitian inner product on the representation space of $\rho_\lambda$ over the finite group $S_n$ so that $\rho_\lambda(g)$ is unitary for every $g \in S_n$ ($\rho_\lambda(u)^* \rho_\lambda(v) = \rho_\lambda(u^{-1}v)$). Expanding the squared Frobenius norm of the matrix sum $M = \sum_{u \in C} \rho_\lambda(u)$ yields
+\[
+  0 \;\le\; \norm{M}_F^2 \;=\; \tr(M^* M) \;=\; \sum_{u,v \in C} \tr(\rho_\lambda(u^{-1}v)) \;=\; \sum_{t \vdash n} \chi_\lambda(t)\, x_t,
+\]
+since $\chi_\lambda$ is a class function.
+
+For (b), every permutation character $\pi_\lambda$ is the character of a genuine representation (the permutation module on ordered $\lambda$-decompositions). On a conjugacy class $t \vdash n$, $\pi_\lambda(t)$ equals the number of assignments of the distinguishable cycles of a representative of type $t$ into the ordered labeled blocks of sizes $\lambda_1, \dots, \lambda_k$ (including distinct equal-sized blocks), which is an exact nonnegative integer computable by direct cycle-allocation recursion. Under the character inner product $\langle \phi, \psi \rangle = \frac{1}{n!}\sum_{t \vdash n} b_t \phi(t)\psi(t)$, complete reducibility implies that subtracting $\langle \pi_\lambda, \chi_\mu \rangle \chi_\mu$ for each previously verified irreducible $\chi_\mu$ removes only irreducible constituents with nonnegative integer multiplicity, leaving a genuine character $\chi_\lambda$ of $S_n$. Whenever $\langle \chi_\lambda, \chi_\lambda \rangle = 1$, $\chi_\lambda$ is necessarily irreducible (hence a valid positive row in (a) even without invoking its conventional partition label). Young's unitriangular rule guarantees that the Kostka matrix relating $\pi_\lambda$ and $\chi_\mu$ is upper unitriangular in dominance order---and therefore in lexicographic order---so the recursion recovers the complete irreducible character table of $S_n$ exactly over $\Z$.
+\end{proof}
+
+\section{Integer Projections, Signed Young and Wreath Actions, and Local Lifting}
+\label{sec:projections}
+
+Pure character rows depend only on the continuous cone of positive-definite class functions on $S_n$ and therefore fail to see that the incidence counts of a code under subgroup coset actions are \emph{integers}. Following the integer-projection paradigm (cf.~\cite{Abdollahi2023,TsengYu2026}), we adjoin quadratic integer cuts across arbitrary finite $S_n$-actions and lifted local $S_5$ profiles.
+
+\subsection{Quadratic Integer Projections on Finite \texorpdfstring{$S_n$}{S\_n}-Actions}
+
+\begin{theorem}[Integer Projection Cut for Finite $S_n$-Actions]
+\label{thm:action-cut}
+Let $S_n$ act on a finite set $\Omega$ of cardinality $m = \abs{\Omega}$, and let $F_t = \abs{\{\omega \in \Omega : g \cdot \omega = \omega\}}$ denote the number of fixed points of any representative $g$ of cycle type $t \vdash n$. For any code $C \subseteq S_n$ of size $N$ with ordered-pair counts $x_t$ and any integer $a \in \Z$,
+\begin{equation}
+\label{eq:action-cut}
+  2 a m\, x_{\id} - \sum_{t \ne \id} F_t\, x_t \;\le\; m^2 a(a+1).
+\end{equation}
+In particular, when $\Omega = S_n / H$ is the left coset space of a subgroup $H \le S_n$ of index $m = [S_n : H]$,
+\begin{equation}
+\label{eq:coset-fixed}
+  F_t \;=\; \frac{z_t\, \abs{H \cap \mathrm{class}(t)}}{\abs{H}},
+\end{equation}
+and~\eqref{eq:action-cut} remains valid even when $C \subseteq A_n$ \textup{(after Theorem~\ref{thm:parity})}, using the full $S_n$-coset set $\Omega = S_n / H$.
+\end{theorem}
+
+\begin{proof}
+For every ordered pair $(i,j) \in \Omega \times \Omega$, define the integer occupancy $r_{ij} = \abs{\{u \in C : u \cdot i = j\}}$. Since each of the $N$ codewords maps each of the $m$ elements $i \in \Omega$ to a unique image $j = u \cdot i$,
+\[
+  \sum_{i,j \in \Omega} r_{ij} \;=\; m N.
+\]
+Moreover, $\sum_{i,j} r_{ij}(r_{ij}-1)$ counts triples $(u,v,i)$ with $u \ne v \in C$ and $u \cdot i = v \cdot i$, equivalently $(u^{-1}v) \cdot i = i$. Grouping ordered distinct pairs $(u,v)$ by the cycle type $t$ of $u^{-1}v$ gives
+\[
+  \sum_{i,j \in \Omega} r_{ij}(r_{ij}-1) \;=\; \sum_{t \ne \id} F_t\, x_t.
+\]
+Because every $r_{ij}$ is an integer, $(r_{ij} - a)(r_{ij} - a - 1) \ge 0$ holds on \emph{every} cell $(i,j) \in \Omega^2$, including empty cells where $r_{ij} = 0$. Expanding and summing over all $m^2$ cells yields
+\[
+  0 \;\le\; \sum_{i,j \in \Omega} \bigl(r_{ij}(r_{ij}-1) - 2a\, r_{ij} + a(a+1)\bigr)
+  \;=\; \sum_{t \ne \id} F_t\, x_t - 2am N + m^2 a(a+1),
+\]
+which rearranges directly to~\eqref{eq:action-cut} since $x_{\id} = N$.
+
+For the coset action $\Omega = S_n / H$, a permutation $\sigma \in \mathrm{class}(t)$ fixes the coset $gH$ if and only if $g^{-1}\sigma g \in H$. As $g$ ranges over $S_n$, the conjugate $g^{-1}\sigma g$ hits each element of $\mathrm{class}(t)$ exactly $z_t$ times. Counting the conjugators $g \in S_n$ with $g^{-1}\sigma g \in H$ therefore gives $z_t \abs{H \cap \mathrm{class}(t)}$, and dividing by $\abs{H}$ yields the number of fixed cosets $gH$, establishing~\eqref{eq:coset-fixed}. Notice that the derivation requires only that $C$ be a subset of $S_n$; restricting $C \subseteq A_n$ changes nothing in the action on $S_n / H$.
+\end{proof}
+
+\subsection{Signed Young Subgroups, Wreath Products, and Explicit \texorpdfstring{$d = 4$}{d = 4} Action Cuts}
+
+To exploit parity and block-interchange symmetries beyond standard Young subgroups $S_{\lambda_1} \times \cdots \times S_{\lambda_k}$, we use two structured families of stabilizer subgroups $H \le S_n$:
+
+\begin{proposition}[Signed Young and Wreath-Product Stabilizers]
+\label{prop:signed-wreath}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Signed Young subgroups.)} Let $\lambda = (\lambda_1, \dots, \lambda_k) \vdash n$ and let $I \subseteq \{1,\dots,k\}$ designate a nonempty subset of blocks. Define the homomorphism $\varepsilon_I : S_{\lambda_1} \times \cdots \times S_{\lambda_k} \to \{\pm 1\}$ as the product of the permutation signs restricted to the blocks $i \in I$, and let $H = \ker(\varepsilon_I)$. Whenever at least one block $i \in I$ has size $\lambda_i \ge 2$, $\varepsilon_I$ is surjective and $H$ has index $2$ in the Young subgroup, doubling the coset count to $m = 2\, n! / \prod_i \lambda_i!$. Because $H$ is normal in the Young subgroup, each fixed ordered block decomposition contributes either $2$ fixed cosets \textup{(when the assigned cycles yield product sign $+1$ across blocks in $I$)} or $0$ fixed cosets \textup{(when the product sign is $-1$)}. If every block in $I$ has size $1$, $\varepsilon_I$ is trivial and the index is not doubled.
+  \item \textup{(Wreath-product and block-sign stabilizers.)} When $b$ blocks of common size $a$ are treated as \emph{unordered} \textup{(interchangeable)}, their stabilizer in $S_{ab}$ is the wreath product $S_a \wr S_b$ of order $(a!)^b b!$. Combining independent block groups yields products $\prod_r (S_{a_r} \wr S_{b_r})$, and optionally taking the kernel of a block-sign or global-sign homomorphism halves $\abs{H}$ \textup{(doubling $m$)} whenever the homomorphism is nontrivial.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Both claims follow directly from elementary group theory and~\eqref{eq:coset-fixed}. For (a), a cycle of length $j$ assigned to a designated block contributes sign $(-1)^{j-1}$, and the kernel $H = \ker(\varepsilon_I)$ is normal in the Young stabilizer $Y_\lambda$, so conjugation within $Y_\lambda$ preserves $\varepsilon_I$: either both cosets lying over a fixed block decomposition are fixed by $\sigma$, or neither is. For (b), permuting $b$ identical blocks of size $a$ contributes the factor $b!$ to $\abs{H}$, and any nontrivial homomorphism to $\{\pm 1\}$ defines an index-$2$ kernel.
+\end{proof}
+
+Table~\ref{tab:h5-actions} records the exact factorial derivation of the five action cuts appearing in our parity-reduced Cayley $d = 4$ certificates for $n \in \{7, 9, 10\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact factorial parameters of the action cuts used in the parity-reduced Cayley $d = 4$ refutations. Every count $m$ is derived from factorials without extra block quotienting unless explicitly unordered.}
+\label{tab:h5-actions}
+\small
+\begin{tabularx}{\textwidth}{@{}llrrY@{}}
+\toprule
+Target & Action / Shape & $m = \abs{\Omega}$ & $a$ & Exact Combinatorial Objects \& Fixed-Point Rule \\
+\midrule
+$A_C(7,4) \le 104$ & Ordered $(5,1,1)$ & $42$ & $2$ & Ordered pairs of distinct letters ($7!/5! = 42$). \\
+$A_C(7,4) \le 104$ & Unordered $(3,3,1)$ & $70$ & $1$ & One singleton and two unordered triples: $m = 7\binom{6}{3}/2 = 70$, $\abs{H} = 72$. Given a fixed singleton, a fixed object either preserves both triples (half of ordered allocations) or exchanges them (all remaining cycles even, two alternating colorings per cycle, divided by two); these two cases are disjoint. \\
+$A_C(9,4) \le 4{,}849$ & Ordered $(5,2,1,1)$ & $1{,}512$ & $3$ & Ordered $(5,2,1,1)$ decompositions: $9!/(5!\,2!) = 1{,}512$. \\
+$A_C(10,4) \le 39{,}667$ & Ordered $(4,4,1,1)$ & $6{,}300$ & $6$ & Ordered $(4,4,1,1)$ decompositions: $10!/(4!\,4!) = 6{,}300$ (no extra interchange of the two $4$-blocks). \\
+$A_C(10,4) \le 39{,}667$ & Ordered $(5,2,2,1)$ & $7{,}560$ & $5$ & Ordered $(5,2,2,1)$ decompositions: $10!/(5!\,2!\,2!) = 7{,}560$ (no extra interchange of the two $2$-blocks). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lifted \texorpdfstring{$S_5$}{S\_5} \texorpdfstring{$878$}{878}-Profile Hamming Local Cuts}
+
+For Hamming codes of minimum distance $d = 4$ and length $n \ge 7$, pinning $n - 5$ coordinates projects every code into a collection of $S_5$ Hamming-$4$ subcodes whose exact convex hull of pair profiles yields sharp lifted inequalities.
+
+\begin{theorem}[Lifted $S_5$ Local-Profile Inequalities for Hamming $d = 4$]
+\label{thm:s5-lift}
+Let $C \subseteq S_n$ \textup{($n \ge 5$)} be a Hamming code with $d_H(C) \ge 4$ and ordered-pair counts $x_t$. Let $\mathcal{P}_5 \subset \Z_{\ge 0}^5$ be the finite set of all reachable profiles $v = (\abs{D}, u_{221}, u_{32}, u_{41}, u_5)$ of Hamming-$4$ codes $D \subseteq S_5$ \textup{(including the empty code and singletons)}, where $u_\tau$ counts unordered pairs in $D$ of relative cycle type $\tau \in \{(2,2,1), (3,2), (4,1), (5)\}$. Suppose a vector $w = (w_0, w_{221}, w_{32}, w_{41}, w_5, w_{\mathrm{const}}) \in \Q^6$ satisfies
+\[
+  w_0 \abs{D} + \sum_{\tau} w_\tau\, u_\tau + w_{\mathrm{const}} \;\le\; 0 \qquad \text{for every } v \in \mathcal{P}_5.
+\]
+Put $m = n!/5!$, and for each $\tau \in \{(2,2,1), (3,2), (4,1), (5)\}$ let $\hat{\tau} = (\tau, 1^{n-5}) \vdash n$ denote the cycle type obtained by appending $n - 5$ fixed points to $\tau$. Then the global ordered-pair vector $x$ of $C$ satisfies
+\begin{equation}
+\label{eq:s5-lift}
+  2 m w_0\, x_{\id}
+  + \sum_{\tau} w_\tau \frac{\fix(\hat{\tau})!}{(\fix(\hat{\tau}) - (n - 5))!}\, x_{\hat{\tau}}
+  \;\le\; -2 m^2 w_{\mathrm{const}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\Omega$ be the set of ordered $(n-5)$-tuples of distinct elements of $[n]$, so $\abs{\Omega} = n!/5! = m$. For each source tuple $I \in \Omega$ and target tuple $J \in \Omega$, the cell $C_{I,J} = \{u \in C : u(I) = J\}$ consists of codewords agreeing on all $n - 5$ coordinates of $I$; restricting $C_{I,J}$ to the $5$ remaining positions and relabeling yields a Hamming-$4$ code $D_{I,J} \subseteq S_5$ with profile $v_{I,J} \in \mathcal{P}_5$. Applying the valid local inequality to every one of the $m^2$ cells $(I,J) \in \Omega^2$, multiplying by $2$ to convert unordered pair counts $u_\tau$ into ordered pair counts $2 u_\tau$, and summing over all $(I,J)$ gives
+\[
+  2 w_0 \sum_{I,J} \abs{C_{I,J}}
+  + \sum_{\tau} w_\tau \sum_{I,J} 2 u_\tau(C_{I,J})
+  \;\le\; -2 m^2 w_{\mathrm{const}}.
+\]
+Each codeword $u \in C$ belongs to exactly $m$ cells $(I, u(I))$, so $\sum_{I,J} \abs{C_{I,J}} = m N = m x_{\id}$. An ordered distinct pair $(u,v) \in C^2$ belongs to cell $(I,J)$ if and only if $I$ is an ordered $(n-5)$-tuple of fixed points of $u^{-1}v$ and $J = u(I)$. In that event $u^{-1}v$ has at least $n - 5$ fixed points and its restriction to the remaining $5$ points has cycle type $\tau \in \{(2,2,1),(3,2),(4,1),(5)\}$, which determines its global cycle type uniquely as $\hat{\tau} = (\tau, 1^{n-5})$. The number of choices of $I \in \Omega$ fixed by a permutation of type $\hat{\tau}$ is the falling factorial $\fix(\hat{\tau})^{\underline{n-5}} = \fix(\hat{\tau})! / (\fix(\hat{\tau}) - (n-5))!$. Substituting these counts yields~\eqref{eq:s5-lift}.
+\end{proof}
+
+\begin{remark}[Finite $878$-Profile Census]
+\label{rem:878-census}
+In $S_5$ under $d_H \ge 4$, projection onto any two coordinates is injective, so every code satisfies $\abs{D} \le 5 \cdot 4 = 20$ and $\binom{\abs{D}}{2} \le 190$. Exhaustive exact-Python clique enumeration over $S_5$ (independently cross-checked by pinning a pair of each of the four types via translation and conjugation) establishes that $\abs{\mathcal{P}_5} = 878$ (including the empty code and singletons). As highlighted in Section~\ref{sec:trust}, the completeness of this $878$-profile census is a finite supplemental dependency verified by dual-ISA exact Python rather than inside Lean~4; the lifted inequality~\eqref{eq:s5-lift} never invokes the Cayley parity trick. Applying Theorem~\ref{thm:s5-lift} tightens Hamming $d = 4$ bounds across $n = 7, 8, 9$ from $509 \to 504$, $3{,}906 \to 3{,}859$, and $32{,}190 \to 32{,}127$.
+\end{remark}
+\section{Uncovered-Pair Ball Cuts, Exact Rigidity at \texorpdfstring{$A_C(8,4) \le 671$}{A\_C(8,4) <= 671}, and Farkas Ray Rules}
+\label{sec:holes-rigidity}
+
+Beyond character positivity and subgroup projections, a third family of exact inequalities exploits the fact that minimum-distance balls around codewords are pairwise disjoint, so the complement of covered vertices---\emph{holes}---has nonnegative ordered-pair counts by cycle type. Crucially, the Cayley $d = 4$ parity-reduced setting and the Cayley $d = 3$ full-$S_n$ setting obey two distinct ball normalizations that must never be conflated.
+
+\subsection{Uncovered-Pair Cross and Hole Inequalities}
+
+\begin{theorem}[Uncovered-Pair Cross and Hole Cuts]
+\label{thm:holes}
+Let $C$ be a code of size $N$ with ordered-pair vector $x = (x_t)_{t \vdash n}$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=3pt]
+  \item \textup{(Cayley $d = 4$, parity-reduced open-ball normalization.)} Suppose $C \subseteq A_n$ has $d_C(C) \ge 4$ \textup{(after Theorem~\ref{thm:parity})}. Put $V = n!/2$, $h = \binom{n}{2}$, and let $T[t,q]$ count the number of transpositions $\tau$ such that $g\tau \in \mathrm{class}(q)$ for a fixed representative $g \in \mathrm{class}(t)$. Then:
+  \begin{align}
+    \sum_{t} T[t,q]\, x_t - b_q\, x_{\id} &\;\le\; 0
+      &&\text{\textup{(cross row, odd $q \vdash n$)}}, \label{eq:cross-d4}\\
+    2 h b_q\, x_{\id} - \sum_{t} T^2[t,q]\, x_t &\;\le\; V b_q
+      &&\text{\textup{(hole row, even $q \vdash n$)}}. \label{eq:hole-d4}
+  \end{align}
+  \item \textup{(Cayley $d = 3$, full-$S_n$ closed-ball normalization.)} Suppose $C \subseteq S_n$ has $d_C(C) \ge 3$. Put $V = n!$, $h = 1 + \binom{n}{2}$, and let $\widetilde{T} = I + T$ count identity-or-transposition right steps from a representative of type $t$ to type $q$. Then for \emph{every} cycle type $q \vdash n$ \textup{(even or odd)},
+  \begin{align}
+    \sum_{t} \widetilde{T}[t,q]\, x_t - b_q\, x_{\id} &\;\le\; 0
+      &&\text{\textup{(closed-ball cross row)}}, \label{eq:cross-d3}\\
+    2 h b_q\, x_{\id} - \sum_{t} \widetilde{T}^2[t,q]\, x_t &\;\le\; V b_q
+      &&\text{\textup{(closed-ball hole row)}}. \label{eq:hole-d3}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first verify conjugation invariance and left--right symmetry of the swap transition matrix $T$. For any $g \in \mathrm{class}(t)$ and $a \in S_n$, conjugating $(a^{-1}ga)\tau = a^{-1}(g \cdot a\tau a^{-1})a$ permutes the set of all $\binom{n}{2}$ transpositions bijectively, so $T[t,q]$ is independent of the choice of representative $g$. Moreover, a left swap $\tau g = g(g^{-1}\tau g)$ also runs over all $\binom{n}{2}$ transpositions as $\tau$ does, so left-step counts equal right-step counts. Two independent transposition steps (one on the left and one on the right, including coincident steps) therefore obey the matrix product $T^2[t,q] = \sum_s T[t,s]\, T[s,q]$.
+
+\emph{Part~\textup{(a)}.} For $C \subseteq A_n$ with $d_C(C) \ge 4$, the open radius-$1$ swap neighborhoods $N_1(u) = \{u\tau : \tau \text{ a transposition}\} \subset S_n \setminus A_n$ ($u \in C$) are pairwise disjoint: a shared odd neighbor $u\tau_1 = v\tau_2$ would imply $d_C(u,v) \le 2$. Hence on the odd coset $O = S_n \setminus A_n$ of size $V = n!/2$, the indicator $\mathbf{1}_H$ of the uncovered set $H = O \setminus \bigcup_{u \in C} N_1(u)$ equals $1 - \sum_{u \in C} \mathbf{1}_{N_1(u)}$ with no multiplicity correction. For any fixed $u \in C$ and any odd cycle type $q$, there are exactly $b_q = n!/z_q$ elements $w \in O$ with $u^{-1}w \in \mathrm{class}(q)$ (and $0$ if $q$ is even). Counting pairs $(u, w) \in C \times H$ with $u^{-1}w \in \mathrm{class}(q)$ by expanding $\mathbf{1}_H(w) = 1 - \sum_{v \in C} \mathbf{1}_{N_1(v)}(w)$ yields
+\[
+  0 \;\le\; \sum_{u \in C} \sum_{\substack{w \in O \\ u^{-1}w \in \mathrm{class}(q)}} \Bigl(1 - \sum_{v \in C} \mathbf{1}_{N_1(v)}(w)\Bigr)
+  \;=\; N b_q - \sum_{t} x_t\, T[t,q],
+\]
+which rearranges to~\eqref{eq:cross-d4}. Similarly, for any even cycle type $q$, every $w_1 \in O$ has exactly $b_q$ endpoints $w_2 \in O$ with $w_1^{-1}w_2 \in \mathrm{class}(q)$. Expanding $\mathbf{1}_H(w_1)\mathbf{1}_H(w_2) = (1 - \sum_{u \in C} \mathbf{1}_{N_1(u)}(w_1))(1 - \sum_{v \in C} \mathbf{1}_{N_1(v)}(w_2))$ over all pairs $(w_1,w_2) \in O \times O$ with $w_1^{-1}w_2 \in \mathrm{class}(q)$ yields
+\[
+  0 \;\le\; V b_q - 2 h N b_q + \sum_{t} x_t\, T^2[t,q],
+\]
+since each covered vertex belongs to a unique $N_1(u)$ (giving $\sum_{w_1} \mathbf{1}_{N_1(u)}(w_1) = h$ for both single-sum terms) and the double sum counts ordered pairs $(u,v) \in C^2$ joined by one left swap and one right swap to a relative permutation of type $q$. Rearranging gives~\eqref{eq:hole-d4} with identity coefficient $+2h b_q$, off-identity coefficient $-T^2[t,q]$, and right-hand side $V b_q$.
+
+\emph{Part~\textup{(b)}.} When $C \subseteq S_n$ has $d_C(C) \ge 3$, the \emph{closed} radius-$1$ balls $B_1(u) = \{u\} \cup N_1(u) \subseteq S_n$ of cardinality $h = 1 + \binom{n}{2}$ are pairwise disjoint across the whole group $S_n$ of size $V = n!$. Replacing $O$ by $S_n$ and $T$ by $\widetilde{T} = I + T$ in the exact same bilinear expansion establishes~\eqref{eq:cross-d3} and~\eqref{eq:hole-d3} for every cycle type $q \vdash n$ regardless of parity.
+\end{proof}
+
+\begin{remark}[Parity Scope Guard and Active Hole Types]
+\label{rem:hole-guard}
+In part~(a), the factors $b_q$ assume $q$ has the exact parity matching $C \times O$ (odd) or $O \times O$ (even); passing an odd tag to~\eqref{eq:hole-d4} or transferring the half-space normalization $V = n!/2$ into a $d = 3$ problem would be invalid. In our locked Cayley $d = 4$ refutations, zero cross multipliers are needed: $(7,4)$ uses no hole row, $(9,4)$ activates the even hole $q = (9)$, and $(10,4)$ activates the even holes $q = (6,4)$ and $q = (9,1)$. Removing cross and hole rows from the same numerical search weakens the $d = 4$ bounds from $4{,}849$ to $4{,}867$ at $n = 9$ and from $39{,}667$ to $39{,}808$ at $n = 10$. In our locked Cayley $d = 3$ refutations via part~(b), closed-ball hole rows refute $N = 9{,}540,\, 75{,}165,\, 708{,}848$, and $7{,}032{,}238$, improving $A_C(9,3)$ from $9{,}574 \to 9{,}539$, $A_C(10,3)$ from $75{,}257 \to 75{,}164$, $A_C(11,3)$ to $708{,}847$ (below exact sphere-packing $11!/56 = 712{,}800$), and $A_C(12,3)$ from $7{,}042{,}002 \to 7{,}032{,}237$.
+\end{remark}
+
+\subsection{Non-Circular Exact Rigidity Cut for \texorpdfstring{$A_C(8,4) \le 671$}{A\_C(8,4) <= 671}}
+
+Pure character rows plus the $(4,3,1)$ ordered action cut already certify the base bound $A_C(8,4) \le 672$, matching Table~2 of~\cite{Abiad2026}. To break the $672$ barrier to $671$ without circularity, we extract an exact rational obstruction from dual complementary slackness at $N = 672$.
+
+\begin{theorem}[Non-Circular Local Rigidity and $A_C(8,4) \le 671$]
+\label{thm:rigidity-84}
+For Cayley distance $d = 4$ on $S_8$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item An exact nonnegative dual combining irreducible characters of $S_8$ and the $(4,3,1)$ ordered-partition action cut \textup{($a = 2$)} certifies the base bound $A_C(8,4) \le 672$ unconditionally.
+  \item At $N = 672$, complementary slackness of that exact dual forces $x_{(2,2,2,2)} = 0$ and $\sum_t \chi_\lambda(t)\, x_t = 0$ for each of the $13$ positively priced irreducible characters $\lambda$ \textup{(indices $1$, $2$, $3$, $5$, $6$, $10$, $13$, $15$, $16$, $17$, $18$, $19$, and $20$ in ascending lexicographic partition order)}. Eliminating the $15$ surviving types locally around any fixed codeword $u \in C$ uniquely determines the local count of type $(3,2,2,1)$ neighbors as $196/3 \notin \Z$, a contradiction.
+  \item Consequently, the nonnegative integer quantity
+  \[
+    \Delta_{8,4}(C) \;=\; x_{(2,2,2,2)} + \sum_{\lambda \in \Lambda_+} \sum_{t} \chi_\lambda(t)\, x_t \;\in\; \Z_{\ge 0}
+  \]
+  satisfies $\Delta_{8,4}(C) \ge 1$ whenever $N = 672$ and $\Delta_{8,4}(C) \ge 0$ whenever $N \le 671$. Combined with part~\textup{(a)} \textup{($N \le 672$)}, every $(8,4)$ code unconditionally satisfies the linear inequality $\Delta_{8,4}(C) \ge N - 671$. Adjoining this single non-circular cut yields the exact rational LP bound $1{,}411{,}871 / 2{,}101 \approx 671.9995$, certifying $A_C(8,4) \le 671$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) is certified directly by an exact rational dual over $\Q$ (verified both in exact Python and inside Lean~4.37.0 as a variable-size \code{SDPCert.bound} + \code{int\_bound} theorem). For part~(b), suppose $C \subseteq S_8$ has size $N = 672$ and $d_C(C) \ge 4$. Because the exact dual objective equals $672$ on the nose, every constraint with strictly positive dual weight must hold with equality and every variable with strictly positive reduced cost must vanish. Checking the exact dual multipliers verifies that type $(2,2,2,2)$ has strictly positive reduced cost (forcing $x_{(2,2,2,2)} = 0$) and that the set $\Lambda_+$ of $13$ irreducible characters with strictly positive dual weight satisfies $\norm{\sum_{v \in C} \rho_\lambda(v)}_F^2 = \sum_t \chi_\lambda(t) x_t = 0$. Therefore $\sum_{v \in C} \rho_\lambda(v) = 0$ as a matrix for every $\lambda \in \Lambda_+$.
+
+Fix any codeword $u \in C$, and let $n_t(u) = \abs{\{v \in C : u^{-1}v \in \mathrm{class}(t)\}} \in \Z_{\ge 0}$ be the local distance distribution around $u$. Multiplying $\sum_{v \in C} \rho_\lambda(v) = 0$ on the left by $\rho_\lambda(u)^{-1}$ and taking the trace gives
+\[
+  \sum_{t \in J} \chi_\lambda(t)\, n_t(u) \;=\; 0 \qquad (\forall \lambda \in \Lambda_+),
+\]
+together with $n_{\id}(u) = 1$ and $\sum_{t \in J} n_t(u) = 672$, where $J$ indexes the $15$ surviving types: $\id$, $(3,2,2,1)$, $(3,3,1,1)$, $(3,3,2)$, $(4,2,1,1)$, $(4,2,2)$, $(4,3,1)$, $(4,4)$, $(5,1,1,1)$, $(5,2,1)$, $(5,3)$, $(6,1,1)$, $(6,2)$, $(7,1)$, and $(8)$. This $15 \times 15$ linear system over $\Q$ is nonsingular; exact Gaussian elimination yields the unique solution vector
+\[
+  \Bigl(1,\;\frac{196}{3},\;\frac{112}{3},\;0,\;\frac{308}{3},\;0,\;0,\;\frac{217}{3},\;56,\;0,\;84,\;0,\;\frac{308}{3},\;\frac{452}{3},\;0\Bigr).
+\]
+In particular, $n_{(3,2,2,1)}(u) = 196/3 \notin \Z$, contradicting the integrality of $n_t(u)$.
+
+For part~(c), every irreducible character $\chi_\lambda$ of $S_n$ is integer-valued, and each $x_t$ is an integer, so $\Delta_{8,4}(C)$ is a nonnegative integer. By part~(b), $\Delta_{8,4}(C) = 0$ is impossible at $N = 672$, so $\Delta_{8,4}(C) \ge 1 = 672 - 671$ at $N = 672$; for $N \le 671$, $\Delta_{8,4}(C) \ge 0 \ge N - 671$ holds trivially. Because part~(a) already rules out $N \ge 673$ independently, the linear inequality $x_{\id} - \Delta_{8,4}(C) \le 671$ holds for \emph{every} Cayley $(8,4)$ code without circularity. Solving the augmented LP with exact rational weights (denominator $2{,}101$) gives $N \le 1{,}411{,}871/2{,}101 < 672$, whence $A_C(8,4) \le 671$.
+\end{proof}
+
+\subsection{Farkas Ray Signs and Exact Integrality Rules}
+
+\begin{proposition}[Fixed-Size Farkas Refutation and Variable-Size Flooring]
+\label{prop:farkas}
+Let $C \subseteq S_n$ be a code of fixed size $N$ with ordered-pair vector $x \ge 0$ satisfying $x_{\id} = N$, $\mathbf{1}^\top x = N^2$, and valid linear inequalities $Ax \le b$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item \textup{(Fixed-size Farkas ray.)} Given any $y \ge 0$, set $v = \mathbf{1} + A^\top y$. If $v_t \ge 0$ for all admissible $t \ne \id$ and
+  \[
+    N^2 + b^\top y - N v_{\id} \;<\; 0,
+  \]
+  then no code of size $N$ exists, so the maximum code size is at most $N - 1$. Equivalently, in standard equality-plus-inequality Farkas form, assigning multiplier $+1$ to $\mathbf{1}^\top x = N^2$ and $-v_{\id}$ to $x_{\id} = N$ \textup{(noting that equality multipliers need not be nonnegative)} produces reduced costs $v - v_{\id} e_{\id} \ge 0$ and a strictly negative weighted right-hand side $N^2 + b^\top y - N v_{\id} < 0$.
+  \item \textup{(Variable-size LP flooring.)} When constraints $Ax \le b$ hold independently of $N$ and $y \ge 0$ satisfies $A^\top y \ge e_{\id}$, every code satisfies $N = x_{\id} \le b^\top y$, and integrality of $N$ yields $N \le \lfloor b^\top y \rfloor$. Flooring applies strictly to verified dual upper bounds and never to a failed feasibility residual.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), taking the inner product of $v = \mathbf{1} + A^\top y$ with $x \ge 0$ gives $N v_{\id} \le v^\top x = \mathbf{1}^\top x + y^\top A x \le N^2 + b^\top y$, contradicting $N^2 + b^\top y - N v_{\id} < 0$. The bound $\le N - 1$ follows by Proposition~\ref{prop:deletion} (subtracting $1$ from the refuted integer $N$, never from the numerical dual residual). Part~(b) is standard weak LP duality ($x_{\id} = e_{\id}^\top x \le y^\top A x \le b^\top y$) followed by integrality of $N \in \Z$.
+\end{proof}
+
+\begin{remark}[Supplementary Ternary Constant-Weight Closed-Ball Cuts]
+\label{rem:ternary}
+The closed-ball uncovered-pair expansion of Theorem~\ref{thm:holes}(b) transfers immediately to ternary constant-weight codes of length $n$, weight $w$, and Hamming distance $d$ on the space of cardinality $V = \binom{n}{w}2^w$, using same-layer balls of radius $\lfloor (d-1)/2 \rfloor$ and the signed Walsh--Johnson eigenspace decomposition (with ray sign $s = -1$ instead of $+1$). In a supplementary exact-Python experiment across $n \in \{6,\dots,13\}$, $3 \le w < n$, $d \in \{5,\dots,8\}$, adjoining center-to-hole and hole-to-hole rows produced $27$ strict numerical decreases relative to our own pure association-scheme LP relaxation (including two instances, $(12,5,7)$ and $(12,5,8)$, utilizing hole-to-hole rows). We note this strictly as a methodological transfer check against our own baseline with zero external ternary priority claim.
+\end{remark}
+
+\section{Exact \texorpdfstring{$S_6$}{S\_6} Classifications, Lower Witnesses, and Scoped \texorpdfstring{$A_5$}{A\_5}-Coset Budget}
+\label{sec:classifications}
+
+We now turn from general upper-bound reductions to the complete structural resolution of $A_C(6,4)$ and $A_C(6,3)$ on $S_6$, explicit Cayley lower witnesses for $n \in \{7, 8\}$, and a scoped five-set coset collision analysis at the frontier target $A_C(8,4) = 671$.
+
+\subsection{Exact Settlement and \texorpdfstring{$3$}{3}-Class Classification of \texorpdfstring{$A_C(6,4) = 18$}{A\_C(6,4) = 18}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-s6}\textup{(a)}]
+Let $C \subseteq S_6$ satisfy $d_C(C) \ge 4$ and $\abs{C} = 18$. By Theorem~\ref{thm:parity}, after shifting odd words by a fixed transposition we may assume $C \subseteq A_6$ (equivalently, work directly with all admissible relative cycle types $(5,1)$, $(4,2)$, $(3,3)$, and $(6)$ in $S_6$, noting that the only nonidentity types of Cayley weight $\ge 4$ in $S_6$ are $(5,1),(4,2),(3,3)$ [even, distance $4$] and $(6)$ [odd, distance $5$]). Observe two elementary incidence properties:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item Among the four admissible types, only $(5,1)$ fixes a point (and it fixes exactly $1$ point). For each of the $6$ input positions $i \in [6]$, the $18$ images $u(i)$ ($u \in C$) distribute across $6$ output symbols; by convexity of $\binom{r}{2}$, the sum of unordered collisions at position $i$ is at least $6 \binom{3}{2} = 18$, with equality if and only if every output symbol occurs with multiplicity exactly $3$. Summing over $i \in [6]$ yields at least $6 \cdot 18 = 108$ unordered $(5,1)$-pairs.
+  \item Among the four admissible types, only $(4,2)$ preserves an unordered $2$-set (and it fixes exactly $1$ unordered $2$-set, namely its $2$-cycle). For each of the $\binom{6}{2} = 15$ input $2$-sets, the $18$ image $2$-sets distribute across $15$ possible outputs; by convexity, there are at least $18 - 15 = 3$ unordered collisions per input $2$-set, with equality if and only if every cell has occupancy $1$ or $2$. Summing over all $15$ input $2$-sets yields at least $15 \cdot 3 = 45$ unordered $(4,2)$-pairs.
+\end{itemize}
+Because $108 + 45 = 153 = \binom{18}{2}$ exhausts \emph{all} unordered pairs in $C$, equality must hold everywhere: every optimal $18$-word code is equidistant of Cayley distance $4$, has zero pairs of type $(3,3)$ or $(6)$, has every point cell of exact size $3$ and every $2$-set cell of size $1$ or $2$, and is regular around every word ($12$ neighbors of type $(5,1)$ and $5$ of type $(4,2)$). Moreover, a $19$-word code is impossible: deleting any two distinct words $u, v$ from a hypothetical $19$-word code leaves an $18$-word code whose point cells are uniformly $3$-regular, forcing $u(i) = v(i)$ for every $i \in [6]$, so $u = v$. (Independently, our Lean-certified LP dual gives $A_C(6,4) \le 18$ directly via the two character rows $\chi_{(2,1^4)}$, $\chi_{(5,1)}$ and the $2$-set action cut.)
+
+To classify all optimal $18$-word codes, translate a $(4,2)$-pair to $\{\id, b\}$ for a canonical representative $b$ of cycle type $(4,2)$. Two independent exact-Python enumerators---one using reverse greedy-color clique branching and the other selecting a deficient point cell and branching over every compatible completion forbidding saturated cells---find exactly $104$ normalized solutions. Every left--right image containing $\id$ has the form $h x^{-1} C h^{-1}$ for $x \in C$ and $h \in S_6$; canonicalizing all $104$ solutions partitions them into exactly $5$ left--right $S_6 \times S_6$ orbits with stabilizer orders $24, 24, 60, 60, 36$, corresponding to orbit sizes $720^2 / 24 = 21{,}600$ (twice), $720^2 / 60 = 8{,}640$ (twice), and $720^2 / 36 = 14{,}400$, for a grand total of
+\[
+  21{,}600 + 21{,}600 + 8{,}640 + 8{,}640 + 14{,}400 \;=\; 74{,}880
+\]
+labeled optimal codes. By Ganesan's automorphism theorem for the complete transposition graph~\cite{Ganesan2015}, the full isometry group is $(S_6 \times S_6) \rtimes C_2$ (the exceptional outer automorphism of $S_6$ maps transpositions to triple transpositions of Cayley weight $3$ and is therefore non-isometric). Inversion swaps left--right classes $1 \leftrightarrow 2$ and $3 \leftrightarrow 4$ while fixing class $5$, collapsing the $5$ left--right classes into exactly $3$ full $(S_6 \times S_6) \rtimes C_2$ isometry classes with full stabilizer orders $24$, $60$, and $72$ (summing to $2 \cdot 720^2 (1/24 + 1/60 + 1/72) = 74{,}880$).
+\end{proof}
+
+\subsection{Exact Settlement and \texorpdfstring{$57$}{57}-Class Classification of \texorpdfstring{$A_C(6,3) = 30$}{A\_C(6,3) = 30}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-s6}\textup{(b)}]
+An explicit $30$-word code on $S_6$ constructed from cyclic left--right orbits establishes $A_C(6,3) \ge 30$ (verified directly by pairwise transposition distance). For the upper bound, partition any Cayley $(6,3)$ code $C$ into its even and odd halves of sizes $L \ge S$ ($L + S = N$). Within each parity half, distances are even and $\ge 3$, hence $\ge 4$, so $L \le A_C(6,4) = 18$ by part~(a).
+
+\emph{Step 1: Lean-certified bound $A_C(6,3) \le 32$.} Suppose $L \ge 16$. Since $16 > 15 = \binom{6}{2}$, the pigeonhole principle forces two codewords in the larger half to share an image on any fixed unordered $2$-set, so their relative permutation fixes a $2$-set; among admissible even nonidentity types $(5,1),(4,2),(3,3)$, only $(4,2)$ fixes a $2$-set. Left-translating and conjugating pins $\{\id, b\}$ inside the even half. Exhaustive endpoint checks verify that no pinned even $18$-set ($104$ pinned sets, $5$ orbits) admits an odd completion of size $15$ and no pinned even $17$-set ($1{,}664$ pinned sets, $10$ orbits) admits an odd completion of size $16$, ruling out parity splits $(18,15)$ and $(17,16)$. Thus $(L, S)$ lies in the convex hull of the three rectangles with upper-right corners $(18,14)$, $(17,15)$, and $(16,16)$. Maximizing the convex quadratic $L^2 + S^2 - 14(L+S)$ over these vertices gives $\max \le 72$, yielding the valid same-parity ordered-pair inequality $\sum_{t \text{ even}} x_t \le 14 N + 72$. Together with the tangent $64 N - \sum_t x_t \le 1{,}024$ (equivalent to $(N - 32)^2 \ge 0$), our Lean-certified LP dual gives $292/9 \approx 32.44$, certifying $A_C(6,3) \le 32$.
+
+\emph{Step 2: Exhaustive exclusion of size $31$.} By Proposition~\ref{prop:deletion}, any code of size $\ge 31$ contains a subcode of size $31$, whose larger parity half has size $L \in \{16, 17, 18\}$ (since $L \le 18$) and hence contains a $(4,2)$-pair by pigeonhole. Exhausting all pinned even sets of sizes $19, 18, 17, 16$ ($0$, $104$, $1{,}664$, and $12{,}544$ pinned sets; $0$, $5$, $10$, and $40$ half-orbits respectively) and testing for compatible odd cliques of size $31 - L$ finds zero solutions across all cases. An independent second verifier (enumerating only pinned $16$-sets via independent-set stripping, deduplicating by canonical conjugation, and branching on $0..3$ additional even words) reproduces the exact same counts ($12{,}544$ / $40$) and zero size-$31$ completions. Hence $A_C(6,3) = 30$.
+
+\emph{Step 3: Borderline $15+15$ pinning and complete $57$-class enumeration.} For $N = 30$, the parity splits are $(18,12)$, $(17,13)$, $(16,14)$, and the borderline split $(15,15)$, which is not covered by raw pigeonhole since $15 = \binom{6}{2}$. However, if $15$ even words avoided relative type $(4,2)$, then every input $2$-set $\{i,j\}$ would have $15$ distinct images; fixing any output symbol $y \in [6]$ and letting $a_i$ count words mapping $i$ to $y$, the $5$ image $2$-sets containing $y$ would satisfy $a_i + a_j = 5$ for all distinct $i, j \in [6]$, forcing $a_i = 5/2 \notin \Z$, a contradiction! Therefore \emph{every} optimal $30$-word code has a $(4,2)$-pair in its larger parity half and can be canonically pinned. Two independent exact-Python classifiers (using distinct pins, reverse indexing, and left vs.\ right translations) exhaust all $95{,}072$ pinned even $15$-sets ($262$ half-orbits), extend by $0..4$ even words, and enumerate all compatible odd completions. The complete distribution is reported in Table~\ref{tab:s6class} and illustrated in Figure~\ref{fig:s6structure}: all $43{,}459{,}200$ labeled optimal $30$-word codes fall into exactly $114$ left--right $S_6 \times S_6$ classes and $57$ full $(S_6 \times S_6) \rtimes C_2$ isometry classes, with $0$ classes fixed by inversion.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete classification of optimal Cayley codes on $S_6$ for $A_C(6,4) = 18$ and $A_C(6,3) = 30$ under left--right $S_6 \times S_6$ equivalence and full $(S_6 \times S_6) \rtimes C_2$ isometry.}
+\label{tab:s6class}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Problem & Parity Split & LR Classes & Full Classes & Labeled Codes & Full Stab.\ Multiset & Dist.\ Spectra \\
+\midrule
+$A_C(6,4)=18$ & $(18,0)$ (even-shifted) & $5$ & $3$ & $74{,}880$ & $\{24^1, 60^1, 72^1\}$ & $1$ \\
+\midrule
+$A_C(6,3)=30$ & $(15,15)$ & $14$ & $7$ & $2{,}505{,}600$ & $\{2^3, 4^3, 6^1\}$ & $3$ \\
+              & $(16,14)$ & $2$  & $1$ & $1{,}036{,}800$ & $\{1^1\}$ & $1$ \\
+              & $(17,13)$ & $20$ & $10$ & $9{,}849{,}600$ & $\{1^9, 2^1\}$ & $3$ \\
+              & $(18,12)$ & $78$ & $39$ & $30{,}067{,}200$ & $\{1^{24}, 2^2, 3^{11}, 6^2\}$ & $1$ \\
+\cmidrule{2-7}
+              & \textbf{Total $A_C(6,3)=30$} & \textbf{114} & \textbf{57} & \textbf{43,459,200} & \textbf{$0$ inversion-fixed} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.47\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  width=0.92\linewidth,
+  height=5.6cm,
+  bar width=18pt,
+  ylabel={Full Isometry Classes},
+  xlabel={Parity Split of Optimal $A_C(6,3)=30$ Codes},
+  ymin=0, ymax=47,
+  symbolic x coords={{15+15},{16+14},{17+13},{18+12}},
+  xtick=data,
+  ymajorgrids=true,
+  grid style={dashed,gray!35},
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+  nodes near coords,
+  every node near coord/.append style={font=\scriptsize, yshift=1pt},
+  point meta=explicit symbolic,
+  enlarge x limits=0.22
+]
+\addplot[fill=colBlue!80, draw=colBlue] coordinates {
+  ({15+15}, 7)  [7 (5.8\%)]
+  ({16+14}, 1)  [1 (2.4\%)]
+  ({17+13}, 10) [10 (22.7\%)]
+  ({18+12}, 39) [39 (69.2\%)]
+};
+\end{axis}
+\node[draw=colTeal, fill=colTealFill, rounded corners=2pt, font=\scriptsize, align=left, anchor=north west] at (0.35, 3.85) {%
+  \textbf{$A_C(6,4) = 18$ (Exact):}\\
+  $3$ full classes ($5$ LR)\\
+  Stab.\ orders: $24, 60, 72$\\
+  $74{,}880$ labeled codes
+};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar,
+  width=0.76\linewidth,
+  height=5.6cm,
+  bar width=5.5pt,
+  xlabel={Max Lean 4.37.0 Kernel Time (s)},
+  xmin=0, xmax=11.4,
+  ytick={0,1,2,3,4,5},
+  yticklabels={
+    $d{=}4$ 2-Gen,
+    $d{=}4$ Even-Half,
+    $d{=}3$ Hole Cuts,
+    $S_5$ Hamming,
+    Fixed-Size $d{=}3$/H,
+    Var.-Size (46)
+  },
+  tick label style={font=\footnotesize},
+  label style={font=\footnotesize},
+  xmajorgrids=true,
+  grid style={dashed,gray!35},
+  legend style={
+    at={(0.97,0.06)},
+    anchor=south east,
+    font=\scriptsize,
+    draw=gray!50,
+    fill=white
+  },
+  enlarge y limits=0.14
+]
+\addplot[fill=colBlue!80, draw=colBlue] coordinates {
+  (0.66, 0)
+  (0.29, 1)
+  (9.55, 2)
+  (0.33, 3)
+  (0.57, 4)
+  (1.66, 5)
+};
+\addplot[fill=colAmber!85, draw=colAmber] coordinates {
+  (0.77, 0)
+  (0.54, 1)
+  (5.45, 2)
+  (1.48, 3)
+  (2.29, 4)
+  (9.29, 5)
+};
+\legend{\code{x86\_64}, \code{aarch64}}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{\textbf{Left:} Distribution of the $57$ full $(S_6 \times S_6) \rtimes C_2$ isometry classes of optimal $A_C(6,3) = 30$ codes across parity splits, with each bar annotated by class count and share of the $43{,}459{,}200$ labeled codes; inset summarizes the $3$ full classes of $A_C(6,4) = 18$. \textbf{Right:} Maximum single-theorem pure-\code{Init} Lean~4.37.0 kernel verification wall-clock time on \code{x86\_64} versus \code{aarch64} Linux across all six locked verification suites (Section~\ref{sec:lean}).}
+\label{fig:s6structure}
+\end{figure}
+
+\subsection{Explicit Cayley Lower Witnesses for \texorpdfstring{$n \in \{7, 8\}$}{n in \{7,8\}}}
+
+Alongside our upper bounds, greedy perturbation over input/output orbits yielded explicit permutation codes verified by exact pairwise transposition-distance enumeration across both \code{x86\_64} and \code{aarch64} (with duplicate-word negative controls rejected):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $L_{7,3}$: $126$ words in $S_7$ with $d_C \ge 3$ (improving an earlier $112$-word seed), establishing $126 \le A_C(7,3) \le 206$.
+  \item $L_{7,4}$: $63$ words in $S_7$ with $d_C \ge 4$, establishing $63 \le A_C(7,4) \le 104$.
+  \item $L_{8,4}$: $448$ words in $S_8$ with $d_C \ge 4$, establishing $448 \le A_C(8,4) \le 671$.
+\end{itemize}
+Because no code construction follows from an LP pseudodistribution, every lower witness is verified directly as a set of distinct permutations satisfying Proposition~\ref{prop:metric}(a) on every unordered pair.
+
+\subsection{Scoped \texorpdfstring{$A_5$}{A\_5}-Coset Collision Budget at \texorpdfstring{$A_C(8,4) = 671$}{A\_C(8,4) = 671}}
+
+Although $A_C(8,4) \le 671$ stands as our best unconditional upper bound, an exact integer ordered-pair pseudodistribution of size $671$ survives all $89$ pair-level inequalities (characters, Young, wreath, swap, and hole cuts). To probe beyond pair-level integrality, we derive a universal three-body collision budget on centered $5$-set cosets.
+
+\begin{proposition}[Universal $A_5$-Coset Collision Budget at $N = 671$]
+\label{prop:a5-budget}
+Let $C \subseteq A_8$ be any hypothetical Cayley code of size $N = 671$ and minimum distance $d_C(C) \ge 4$, and let $X_5 = x_{(5,1,1,1)}$ be its ordered $5$-cycle pair mass. For each of the $\binom{8}{5} \cdot (8 \cdot 7 \cdot 6) = 56 \cdot 336 = 18{,}816$ right $A_5$-cosets fixing an ordered $3$-tuple outside a $5$-set $U \subset [8]$, let $n_c$ denote its codeword occupancy. Then:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item $n_c \le 5$ for every coset $c$, $\sum_c n_c = 56 \cdot 671 = 37{,}576$, and $\sum_c n_c(n_c - 1) = X_5$.
+  \item Define the three-view singleton collision sum $R = 5 \sum_c n_c(n_c - 1)(n_c - 2)$ over all centered $4$-set $S_4$-coset tiles. Then $30 \mid R$ and
+  \[
+    R \;\le\; 25 \sum_c (n_c - 1)(n_c - 2) \;=\; 25\,(X_5 - 37{,}520).
+  \]
+  \item An exact $7$-row dual combining six irreducible character sums of $S_8$ and the ordered $(4,3,1)$ action cut \textup{($a = 2$)} proves
+  \[
+    30 X_5 + 36\, x_{(2,2,2,2)} \;\le\; 4{,}233{,}600 - 7{,}980 \cdot 671 + 5 \cdot 671^2 \;=\; 1{,}130{,}225,
+  \]
+  whence $X_5 \le \lfloor 1{,}130{,}225 / 30 \rfloor = 37{,}674$, $R \le 25(37{,}674 - 37{,}520) = 3{,}850$, and by $30 \mid R$,
+  \[
+    R \;\le\; 3{,}840.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), two distinct words $u, v \in C$ in the same right $A_5$-coset on $U$ have relative permutation $u^{-1}v$ supported inside the $5$-set $U$. If $u(i) = v(i)$ for any $i \in U$, then $u^{-1}v$ moves at most $4$ points and is even, forcing $d_C(u,v) \le 2$, impossible; hence distinct words in the coset take distinct values at every $i \in U$, giving $n_c \le 5$, and every nonidentity relative permutation inside the coset must be a $5$-cycle on $U$. Since the support of a $5$-cycle determines $U$ and the outside $3$-tuple values uniquely, $\sum_c n_c(n_c - 1) = X_5$, while each of the $671$ codewords lies in $\binom{8}{5} = 56$ cosets, giving $\sum_c n_c = 56 \cdot 671 = 37{,}576$.
+
+For (b), fix a center $u \in C$ and a $4$-set $T \subset [8]$; for each outside symbol $y \notin T$, put $U = T \cup \{y\}$. Every other codeword $v \in C$ in the same $A_5$-coset on $U$ differs from $u$ by a $5$-cycle supported on $U$; deleting $y$ (swapping $y$ with its preimage) produces a unique odd $4$-cycle on $T$ covered by $v$, and distinct centers cannot cover the same odd vertex. Thus each center and deleted symbol $y$ generates $k = n_c - 1$ marked singleton slots for $y$ among the six odd $4$-cycles of the centered $S_4$-coset tile on $T$. Across the three opposite-pair views of a tile, each opposite pair occurs twice and each pair of pairs occurs once, so summing $2ij + \binom{i}{2} + \binom{j}{2}$ over outside labels $y$ and views yields exactly $k(k-1) = (n_c - 1)(n_c - 2)$ per center and deleted symbol. Summing over all $n_c$ centers and $5$ choices of $y \in U$ gives $R = 5 \sum_c n_c(n_c - 1)(n_c - 2)$. Because $6 \mid n_c(n_c - 1)(n_c - 2)$ for every integer $n_c$, we obtain $30 \mid R$. Moreover, $n_c \le 5$ implies $5 n_c(n_c - 1)(n_c - 2) \le 25 (n_c - 1)(n_c - 2)$ term-by-term (both sides vanish for $n_c \in \{1, 2\}$, and for $n_c = 0$ the left side is $0 \le 50$). Expanding $\sum_c (n_c - 1)(n_c - 2) = \sum_c n_c(n_c - 1) - 2 \sum_c n_c + 2 \cdot 18{,}816 = X_5 - 2 \cdot 56(671 - 336) = X_5 - 37{,}520$ yields $R \le 25(X_5 - 37{,}520)$.
+
+Part~(c) follows by combining the six nonnegative irreducible character sums and the $(4,3,1)$ ordered action cut with exact nonnegative rational multipliers (verified by dual-ISA exact-Python integer replay), giving $X_5 \le 37{,}674$, $R \le 3{,}850$, and $R \le 3{,}840$ via $30 \mid R$.
+\end{proof}
+
+\begin{remark}[Scoped Rejection Only --- Not a Universal Exclusion of $A_C(8,4) = 671$]
+\label{rem:h54-scope}
+Applying Proposition~\ref{prop:a5-budget} to an explicit $212$-root / $209$-tile marked-$S_4$ population (total weight $46{,}970$, $140{,}910$ views across $232$ equivalence classes) that passes all $89$ pair-level inequalities yields $R = 63{,}024 \equiv 24 \pmod{30}$---violating both $30 \mid R$ and the universal bound $R \le 3{,}840$ by a factor exceeding $16\times$ (and violating $R \le 1{,}800$ at its inherited $X_5 = 37{,}592$). No reseating of those tiles can repair the population. We stress explicitly that this is a \emph{scoped population rejection only} and is \textbf{not} a universal exclusion of $A_C(8,4) = 671$; closing the gap between $448$ and $671$ remains open.
+\end{remark}
+\section{Dual-ISA Pure-\texorpdfstring{\code{Init}}{Init} Lean~4.37.0 Certification, Cross-Checks, and Trust Boundary}
+\label{sec:lean}
+
+Every linear and semidefinite relaxation backing Theorem~\ref{thm:main-frontier} (as well as the $A_C(6,4) \le 18$ and $A_C(6,3) \le 32$ relaxations of Theorem~\ref{thm:main-s6}) is independently machine-checked in Lean~4.37.0 using a pure-\code{Init} certificate kernel (\texttt{packages = []}, zero Mathlib dependencies, zero \code{sorry}, zero custom axioms, zero \code{native\_decide}, zero \code{Float}). Like Hashimoto's pure-kernel \code{KernelSDP} verifier~\cite{Hashimoto2026KernelSDP}---and complementary to Mathlib-based libraries such as \code{metavert-io/lean-certificates}~\cite{Metavert2026LeanCert}---each generated theorem proves either a variable-size bound (\code{SDPCert.bound} together with integer floor \code{int\_bound}) or a fixed-size Farkas refutation (\code{SDPCert.infeasible}) algebraically over any linearly ordered commutative ring.
+
+\subsection{Accounting of the \texorpdfstring{$63/63$}{63/63} Locked Lean~4.37.0 Theorems}
+
+To avoid inflated counting, we state the exact relationship between theorems and distinct exported instances:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Variable-size bound suite ($46$ theorems covering $23$ distinct instances):} Each of $23$ variable-size Cayley and Hamming LP/SDP instances (including sanity controls $A_C(4,3) \le 2$, $A_C(5,4) \le 5$, $M(5,4) \le 20$, $M(6,4) \le 120$, intermediate bounds such as $A_C(6,3) \le 36 \to 32$, $A_C(7,4) \le 111 \to 107$, $A_C(8,4) \le 672 \to 671$, $M(7,4) \le 522$, $M(8,4) \le 3{,}970$, $M(8,5) \le 898$, $M(9,4) \le 32{,}190$, and $A_C(12,3) \le 7{,}042{,}002$) is certified \emph{twice}---once from exact rational dual multipliers (\code{.exact}) and once directly from approximate floating-point solver output (\code{.sol}) converted to an exact rational proof via active-set exact projection.
+  \item \textbf{Fixed-size Farkas refutation suites ($17$ theorems covering $17$ distinct instances):}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=1pt]
+    \item $7$ fixed-size Cayley $d=3$ and Hamming refutations: $A_C(7,3) \le 206$, $A_C(8,3) \le 1{,}289$, $A_C(9,3) \le 9{,}574$, $A_C(10,3) \le 75{,}257$, $M(7,4) \le 509$, $M(8,4) \le 3{,}906$, $M(8,5) \le 892$;
+    \item $3$ lifted $S_5$ $878$-profile Hamming refutations: $M(7,4) \le 504$, $M(8,4) \le 3{,}859$, $M(9,4) \le 32{,}127$;
+    \item $4$ closed-ball uncovered-pair Cayley $d=3$ refutations: $A_C(9,3) \le 9{,}539$, $A_C(10,3) \le 75{,}164$, $A_C(11,3) \le 708{,}847$, $A_C(12,3) \le 7{,}032{,}237$;
+    \item $3$ parity-reduced Cayley $d=4$ refutations: $A_C(7,4) \le 104$, $A_C(9,4) \le 4{,}849$, $A_C(10,4) \le 39{,}667$.
+  \end{enumerate}
+  \item \textbf{Independent second-generator Cayley $d=4$ Lean cross-check ($3$ additional theorems, not double-counted in the $63$):} Re-verifies all $3$ parity-reduced Cayley $d=4$ refutations directly from an independent clean-room second generator.
+\end{itemize}
+Thus the $63$ locked Lean~4.37.0 theorems cover exactly $40$ distinct exported SDP/LP instances ($23 + 7 + 3 + 4 + 3 = 40$); they are not $63$ independent coding records. Every theorem compiles with \texttt{lean\_rc = 0}, zero compiler warnings, and \texttt{\#print axioms} strictly within \{\code{Classical.choice}, \code{Quot.sound}, \code{propext}\}, producing bit-identical SHA-256 digests of all generated Lean files across \code{x86\_64} and \code{aarch64} Linux.
+
+Table~\ref{tab:lean-suites} summarizes the six dual-ISA Lean suites, and Table~\ref{tab:lean-frontier} details the kernel wall-clock time, peak memory, generated file size, and fail-closed control outcome for every one of the sixteen frontier bounds.
+
+\begin{table}[htbp]
+\centering
+\caption{Dual-ISA pure-\code{Init} Lean~4.37.0 verification suite ledger. Every suite compiled bit-identically on \code{x86\_64} and \code{aarch64} Linux with zero warnings and axioms strictly in \{\code{Classical.choice}, \code{Quot.sound}, \code{propext}\}.}
+\label{tab:lean-suites}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lrcrrlY@{}}
+\toprule
+Suite & Thms & In $63$ & \code{x86\_64} Max & \code{aarch64} Max & Cross-ISA & Theorem Kind \& Fail-Closed Controls \\
+\midrule
+Variable-size bounds & $46$ & Yes & $1.66\text{ s}$ & $9.29\text{ s}$ & Bit-identical ($46/46$) & \code{SDPCert.bound} + \code{int\_bound} ($23 \times \{\text{exact, float}\}$; floor$-1$ controls) \\
+Fixed-size $d{=}3$/Hamming & $7$ & Yes & $0.57\text{ s}$ & $2.29\text{ s}$ & Bit-identical ($21/21$) & \code{SDPCert.infeasible} (2-gen; $21/21$ comparator + $7/7$ zeroed NCs) \\
+Lifted $S_5$ Hamming & $3$ & Yes & $0.33\text{ s}$ & $1.48\text{ s}$ & Bit-identical ($9/9$) & \code{SDPCert.infeasible} (2-gen; $3/3$ zeroed-weight NCs rejected) \\
+Closed-ball Cayley $d{=}3$ & $4$ & Yes & $9.55\text{ s}$ & $5.45\text{ s}$ & Bit-identical ($12/12$) & \code{SDPCert.infeasible} (2-gen; $4/4$ zeroed-weight NCs rejected) \\
+Parity-reduced Cayley $d{=}4$ & $3$ & Yes & $0.29\text{ s}$ & $0.54\text{ s}$ & Bit-identical ($9/9$) & \code{SDPCert.infeasible} ($3/3$ zeroed-weight NCs rejected) \\
+Cayley $d{=}4$ 2nd-gen check & $3$ & No & $0.66\text{ s}$ & $0.77\text{ s}$ & Bit-identical ($9/9$) & \code{SDPCert.infeasible} (2-gen multiset match; $18/18$ comp.\ + $3/3$ zeroed NCs) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Instance-level dual-ISA pure-\code{Init} Lean~4.37.0 metrics for all sixteen frontier bounds. For $A_C(6,3) \le 32$, $A_C(6,4) \le 18$, and $A_C(8,4) \le 671$, timings correspond to the exact-multiplier variable-size proofs (the paired active-set float proofs match to $\le 0.04\text{ s}$ and identical byte sizes).}
+\label{tab:lean-frontier}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llrlrrr@{}}
+\toprule
+Target & Lean Bound & Refuted $N$ & Theorem Kind & \code{x86\_64} (s / MiB) & \code{aarch64} (s / MiB) & Lean Bytes \\
+\midrule
+$A_C(6,3)$  & $\le 32$        & var.          & \code{bound} + \code{int\_bound} & $0.21$ / $292$ & $1.04$ / $554$ & $2{,}800$ \\
+$A_C(6,4)$  & $\le 18$        & var.          & \code{bound} + \code{int\_bound} & $0.19$ / $291$ & $1.01$ / $553$ & $2{,}284$ \\
+$A_C(7,3)$  & $\le 206$       & $207$         & \code{infeasible}         & $0.19$ / $309$ & $0.89$ / $554$ & $2{,}712$ \\
+$A_C(7,4)$  & $\le 104$       & $105$         & \code{infeasible}         & $0.22$ / $290$ & $0.32$ / $298$ & $1{,}565$ \\
+$A_C(8,3)$  & $\le 1{,}289$   & $1{,}290$     & \code{infeasible}         & $0.25$ / $315$ & $1.06$ / $560$ & $5{,}317$ \\
+$A_C(8,4)$  & $\le 671$       & var.          & \code{bound} + \code{int\_bound} & $0.28$ / $300$ & $1.34$ / $561$ & $5{,}793$ \\
+$A_C(9,3)$  & $\le 9{,}539$   & $9{,}540$     & \code{infeasible}         & $1.01$ / $316$ & $1.27$ / $570$ & $8{,}996$ \\
+$A_C(9,4)$  & $\le 4{,}849$   & $4{,}850$     & \code{infeasible}         & $0.22$ / $294$ & $0.40$ / $302$ & $3{,}345$ \\
+$A_C(10,3)$ & $\le 75{,}164$  & $75{,}165$    & \code{infeasible}         & $5.25$ / $337$ & $2.64$ / $591$ & $19{,}036$ \\
+$A_C(10,4)$ & $\le 39{,}667$  & $39{,}668$    & \code{infeasible}         & $0.29$ / $302$ & $0.54$ / $309$ & $6{,}152$ \\
+$A_C(11,3)$ & $\le 708{,}847$ & $708{,}848$   & \code{infeasible}         & $7.30$ / $365$ & $3.43$ / $619$ & $31{,}602$ \\
+$A_C(12,3)$ & $\le 7{,}032{,}237$ & $7{,}032{,}238$ & \code{infeasible}     & $9.55$ / $419$ & $5.45$ / $673$ & $59{,}725$ \\
+\midrule
+$M(7,4)$    & $\le 504$       & $505$         & \code{infeasible}         & $0.22$ / $297$ & $0.99$ / $554$ & $5{,}749$ \\
+$M(8,4)$    & $\le 3{,}859$   & $3{,}860$     & \code{infeasible}         & $0.26$ / $303$ & $1.29$ / $560$ & $9{,}864$ \\
+$M(8,5)$    & $\le 892$       & $893$         & \code{infeasible}         & $0.24$ / $314$ & $1.08$ / $554$ & $4{,}913$ \\
+$M(9,4)$    & $\le 32{,}127$  & $32{,}128$    & \code{infeasible}         & $0.33$ / $312$ & $1.48$ / $568$ & $9{,}963$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Second-Generator Cross-Checks}
+
+Because Lean~4 certifies an exported \code{autocert-sdp-1} linear/SDP instance rather than the Python generator that assembled its rows, an implementation bug in the exporter could silently produce a sound Lean proof of the wrong instance. To eliminate single-generator failure modes across all $17$ fixed-size refutation instances, every refutation suite was cross-checked by an independent clean-room second standard-library generator:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item For the $7$ fixed-size Cayley $d=3$/Hamming instances, the $3$ lifted $S_5$ Hamming instances, and the $4$ closed-ball uncovered-pair Cayley $d=3$ instances, two independent stdlib generators (using distinct character algorithms---Murnaghan--Nakayama bead slides versus recursive Young-rule orthogonalization---and distinct swap/cycle-split transition builders) regenerated byte-identical \code{autocert-sdp-1} instances before Lean certification.
+  \item For the $3$ parity-reduced Cayley $d=4$ instances ($N = 105, 4{,}850, 39{,}668$), a clean-room second generator was written from scratch using Frobenius bead-slide characters, labeled cycle-placement cuts, and join/split swap counts, and checked against the canonical exporter by a standalone black-box comparator exercising $6$ fail-closed mutation controls per instance (coefficient, right-hand side, weight, relation, label, and zeroed-weight; $18/18$ rejected). For all three instances, \emph{the two independent exports match as weighted row multisets with columns matched by cycle type; metadata, row order, and equality labels differ}. Re-running pure-\code{Init} Lean~4.37.0 certification directly on the second-generator exports passed $3/3$ \code{SDPCert.infeasible} theorems bit-identically across \code{x86\_64} ($0.25$--$0.66\text{ s}$) and \code{aarch64} ($0.56$--$0.77\text{ s}$) with $9/9$ output files identical and $3/3$ zeroed-weight controls rejected.
+\end{itemize}
+
+\subsection{Explicit Trust Boundary and Scope Caveats}
+\label{sec:trust}
+
+Clear demarcation of the formal trust boundary is essential for reproducible computer-assisted mathematics:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em,itemsep=2pt]
+  \item \textbf{Inside the Lean~4.37.0 kernel ($63/63$ locked theorems + $3/3$ second-generator cross-check):} Every exported \code{autocert-sdp-1} instance satisfies its \code{SDPCert.bound}, \code{int\_bound}, or \code{SDPCert.infeasible} theorem over any linearly ordered commutative ring, using core \code{Init} only (\texttt{packages = []}, zero Mathlib, zero \code{sorry}, zero \code{native\_decide}, zero \code{Float}, standard axioms \{\code{Classical.choice}, \code{Quot.sound}, \code{propext}\} only), with bit-identical cross-ISA digests on \code{x86\_64} and \code{aarch64}.
+  \item \textbf{Outside the Lean kernel (written mathematical proofs and dual-ISA exact-Python replays):}
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item The mathematical reductions mapping a permutation code to a feasible point of each exported SDP/LP instance (Propositions~\ref{prop:metric}, \ref{prop:deletion}, \ref{prop:signed-wreath}, \ref{prop:farkas}, and Theorems~\ref{thm:parity}, \ref{thm:characters}, \ref{thm:action-cut}, \ref{thm:s5-lift}, \ref{thm:holes}, \ref{thm:rigidity-84}) are established by written proof in Sections~\ref{sec:foundations}--\ref{sec:holes-rigidity} and cross-checked by two independent generators on all fixed-size refutation families, rather than formalized inside Lean~4.
+    \item Three finite supplemental censuses sit outside Lean and are verified by dual-ISA bit-identical exact-Python replays with fail-closed controls: the $878$ reachable Hamming-$4$ local pair profiles on $S_5$ (Remark~\ref{rem:878-census}), the $12{,}544$ pinned even $16$-sets ($40$ orbits) excluding $A_C(6,3) \ge 31$, and the $95{,}072$ pinned even $15$-sets ($262$ half-orbits) underlying the complete $57$-class classification of $A_C(6,3) = 30$.
+    \item The complete $3$-class classification of $A_C(6,4) = 18$, the $57$-class classification of $A_C(6,3) = 30$, the explicit lower witnesses $L_{7,3} = 126$, $L_{7,4} = 63$, $L_{8,4} = 448$, and the scoped $A_5$-coset collision budget ($X_5 \le 37{,}674$, $R \le 3{,}840$) are verified by dual-ISA bit-identical exact-Python stdlib replays (not Lean).
+  \end{itemize}
+  \item \textbf{Open-literature caveats preserved verbatim:}
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item For Hamming upper bounds $M(7,4) \le 504$, $M(8,4) \le 3{,}859$, $M(8,5) \le 892$, and $M(9,4) \le 32{,}127$, paywalled Table~2 of Smith and Montemanni~\cite{SmithMontemanni2012} and the paywalled PDF of Barta and Montemanni~\cite{BartaMontemanni2022} were not read directly; comparisons are reported strictly against open-literature baselines (no-hit in open literature).
+    \item Table~2 of Abiad et~al.~\cite{Abiad2026} skips $n = 11$, so $A_C(11,3) \le 708{,}847$ is compared strictly against the exact sphere-packing bound $11!/56 = 712{,}800$ with no Table~2 comparison claimed.
+  \end{itemize}
+\end{enumerate}
+
+\section{Conclusion and Open Problems}
+\label{sec:conclusion}
+
+Augmenting classical irreducible-character relaxations with quadratic integer-projection cuts on signed Young and wreath-product cosets, parity-specific transposition-ball hole cuts, local rigidity eliminations, and lifted $S_5$ local-profile facets moves substantially beyond the character bound across both the Cayley and Hamming metrics on $S_n$. On $S_6$, these tools combine with canonically pinned clique enumeration to settle $A_C(6,4) = 18$ and $A_C(6,3) = 30$ completely along with their full $3$-class and $57$-class $(S_6 \times S_6) \rtimes C_2$ classifications. For $7 \le n \le 12$, they yield fourteen further tightened upper bounds backed by $63/63$ dual-ISA pure-\code{Init} Lean~4.37.0 kernel theorems and independent second-generator cross-checks.
+
+Three natural open problems emerge directly from this work:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em,itemsep=2pt]
+  \item \textbf{Closing $A_C(8,4) \in [448, 671]$:} Because an exact integer pair pseudodistribution at $N = 671$ satisfies all $89$ pair-level inequalities, pushing below $671$ requires triple-level constraints---such as lifting the nearly tight $3$-cycle hole inequality to the local uncovered-edge degree distribution or directly minimizing the five-set collision sum $R$ of Proposition~\ref{prop:a5-budget} over all valid tile populations.
+  \item \textbf{Narrowing $S_7$ Cayley gaps:} Both $A_C(7,3) \in [126, 206]$ and $A_C(7,4) \in [63, 104]$ retain substantial gaps between explicit orbit constructions and pair-level upper bounds.
+  \item \textbf{End-to-end formalization of code-to-SDP reductions:} Mechanizing Theorems~\ref{thm:parity}--\ref{thm:holes} directly inside pure-\code{Init} Lean~4 would close the remaining written-reduction gap in the trust boundary of Section~\ref{sec:trust}.
+\end{enumerate}
+
+\FloatBarrier
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

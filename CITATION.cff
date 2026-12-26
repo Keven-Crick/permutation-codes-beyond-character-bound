@@ -1,0 +1,187 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, its dual-ISA pure-Init Lean 4.37.0 SDP/LP certificates, or its exact S_6 Cayley isometry classifications and lower witnesses, please cite it as below together with the foundational and comparator prior art listed under references."
+type: software
+title: "Beyond the Character Bound: Integer Projections and Signed Young Actions for Permutation Codes"
+version: 1.0.0
+doi: "10.5281/zenodo.25662827"
+date-released: "2026-12-26"
+license: Apache-2.0
+authors:
+  - family-names: "Crick"
+    given-names: "Keven"
+    email: "kevencrick@icloud.com"
+    orcid: "https://orcid.org/0009-0005-1705-5205"
+    affiliation: "Independent Researcher"
+keywords:
+  - "permutation codes"
+  - "Cayley distance"
+  - "Hamming distance"
+  - "integer projections"
+  - "signed Young subgroups"
+  - "wreath products"
+  - "Farkas infeasibility"
+  - "isometry classification"
+  - "Lean 4"
+references:
+  - type: article
+    title: "An Algebraic Approach to the Association Schemes of Coding Theory"
+    authors:
+      - family-names: "Delsarte"
+        given-names: "Philippe"
+    journal: "Philips Research Reports Supplements"
+    volume: 10
+    year: 1973
+  - type: article
+    title: "On the maximum number of permutations with given maximal or minimal distance"
+    authors:
+      - family-names: "Frankl"
+        given-names: "Peter"
+      - family-names: "Deza"
+        given-names: "Mikhail"
+    journal: "Journal of Combinatorial Theory, Series A"
+    volume: 22
+    issue: 3
+    start: 352
+    end: 360
+    doi: "10.1016/0097-3165(77)90009-7"
+    year: 1977
+  - type: article
+    title: "Upper Bounds on Permutation Codes via Linear Programming"
+    authors:
+      - family-names: "Tarnanen"
+        given-names: "Hannu"
+    journal: "European Journal of Combinatorics"
+    volume: 20
+    issue: 1
+    start: 101
+    end: 114
+    doi: "10.1006/eujc.1998.0272"
+    year: 1999
+  - type: article
+    title: "New Code Upper Bounds From the Terwilliger Algebra and Semidefinite Programming"
+    authors:
+      - family-names: "Schrijver"
+        given-names: "Alexander"
+    journal: "IEEE Transactions on Information Theory"
+    volume: 51
+    issue: 8
+    start: 2859
+    end: 2866
+    doi: "10.1109/TIT.2005.851748"
+    year: 2005
+  - type: article
+    title: "New Upper Bounds for the Size of Permutation Codes via Linear Programming"
+    authors:
+      - family-names: "Bogaerts"
+        given-names: "Mathieu"
+    journal: "The Electronic Journal of Combinatorics"
+    volume: 17
+    issue: 1
+    doi: "10.37236/407"
+    year: 2010
+  - type: article
+    title: "A new table of permutation codes"
+    authors:
+      - family-names: "Smith"
+        given-names: "Derek H."
+      - family-names: "Montemanni"
+        given-names: "Roberto"
+    journal: "Designs, Codes and Cryptography"
+    volume: 63
+    issue: 2
+    start: 241
+    end: 253
+    doi: "10.1007/s10623-011-9551-8"
+    year: 2012
+  - type: article
+    title: "Semidefinite programming for permutation codes"
+    authors:
+      - family-names: "Bogaerts"
+        given-names: "Mathieu"
+      - family-names: "Dukes"
+        given-names: "Peter"
+    journal: "Discrete Mathematics"
+    volume: 326
+    start: 34
+    end: 43
+    doi: "10.1016/j.disc.2014.03.002"
+    year: 2014
+  - type: article
+    title: "Automorphism group of the complete transposition graph"
+    authors:
+      - family-names: "Ganesan"
+        given-names: "Ashwin"
+    journal: "Journal of Algebraic Combinatorics"
+    volume: 42
+    issue: 3
+    start: 793
+    end: 801
+    doi: "10.1007/s10801-015-0602-5"
+    year: 2015
+  - type: article
+    title: "The Maximum Clique Problem for Permutation Hamming Graphs"
+    authors:
+      - family-names: "Barta"
+        given-names: "Janos"
+      - family-names: "Montemanni"
+        given-names: "Roberto"
+    journal: "Journal of Optimization Theory and Applications"
+    volume: 194
+    issue: 2
+    start: 492
+    end: 507
+    doi: "10.1007/s10957-022-02035-w"
+    year: 2022
+  - type: article
+    title: "New Upper Bounds on the Size of Permutation Codes under Kendall tau-Metric"
+    authors:
+      - family-names: "Abdollahi"
+        given-names: "Alireza"
+      - family-names: "Bagherian"
+        given-names: "Javad"
+      - family-names: "Jafari"
+        given-names: "Fatemeh"
+      - family-names: "Khatami"
+        given-names: "Maryam"
+      - family-names: "Parvaresh"
+        given-names: "Farzad"
+      - family-names: "Sobhani"
+        given-names: "Reza"
+    url: "https://arxiv.org/abs/2303.02349"
+    year: 2023
+  - type: article
+    title: "Permutation codes via spectral graph theory"
+    authors:
+      - family-names: "Abiad"
+        given-names: "Aida"
+      - family-names: "Jaramillo-Velez"
+        given-names: "Delio"
+      - family-names: "Morris"
+        given-names: "Kirsten D."
+      - family-names: "Rosenthal"
+        given-names: "Joachim"
+    url: "https://arxiv.org/abs/2611.14819"
+    year: 2026
+  - type: article
+    title: "Integer projections and capacity: new upper bounds for binary codes"
+    authors:
+      - family-names: "Tseng"
+        given-names: "Pin-Chieh"
+      - family-names: "Yu"
+        given-names: "Wei-Hsuan"
+    url: "https://arxiv.org/abs/2612.18146"
+    year: 2026
+  - type: software
+    title: "KernelSDP: Multi-Precision Semidefinite Programming, Denominator-Bounded Rational Dual Certificates, and Pure-Kernel Formal Proofs with Applications to Constant-Weight Codes"
+    authors:
+      - family-names: "Hashimoto"
+        given-names: "Katsutoshi"
+    doi: "10.5281/zenodo.24895220"
+    url: "https://github.com/ramuza0113-sketch/kernelsdp"
+    year: 2026
+  - type: software
+    title: "lean-certificates: Lean 4 libraries that turn SAT (LRAT), witness-table and SOS/PSD certificates into kernel-checked Mathlib theorems"
+    authors:
+      - name: "metavert-io"
+    url: "https://github.com/metavert-io/lean-certificates"
+    year: 2026
