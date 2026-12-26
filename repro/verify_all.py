@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Keven Crick
 # SPDX-License-Identifier: Apache-2.0
-"""Offline stdlib verifier for permutation-codes-beyond-character-bound v1.0.0.
+"""Offline stdlib verifier for permutation-codes-beyond-character-bound v1.0.1.
 
 Checks:
   1. Strict SHA-256 verification of repro/SHA256SUMS across all bundled artifacts.
@@ -119,7 +119,7 @@ def main() -> int:
         assert len(lean_files) >= 6, f"Unexpected Lean count: {len(lean_files)}"
 
     print(
-        f"PASS verify_all (permutation-codes-beyond-character-bound v1.0.0): "
+        f"PASS verify_all (permutation-codes-beyond-character-bound v1.0.1): "
         f"{checked} repro files verified, witnesses L73(126)/L74(63)/L84(448) PASS, "
         f"H5 dual-generator cross-check (104/4849/39667) PASS, {bound_pairs} SDP/LP exact bindings OK, "
         f"{len(lean_files)} Lean files archived."

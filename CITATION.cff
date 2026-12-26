@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this manuscript, its dual-ISA pure-Init Lean 4.37.0 SDP/LP certificates, or its exact S_6 Cayley isometry classifications and lower witnesses, please cite it as below together with the foundational and comparator prior art listed under references."
 type: software
 title: "Beyond the Character Bound: Integer Projections and Signed Young Actions for Permutation Codes"
-version: 1.0.0
-doi: "10.5281/zenodo.25662827"
+version: 1.0.1
+doi: "10.5281/zenodo.25663180"
 date-released: "2026-12-26"
 license: Apache-2.0
 authors:

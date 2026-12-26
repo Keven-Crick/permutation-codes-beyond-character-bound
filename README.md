@@ -3,8 +3,8 @@ Copyright (c) 2026 Keven Crick · SPDX-License-Identifier: Apache-2.0
 # Beyond the Character Bound: Integer Projections and Signed Young Actions for Permutation Codes
 
 - **Author:** Keven Crick (`kevencrick@icloud.com`, ORCID `0009-0005-1705-5205`, Independent Researcher)
-- **Version:** `1.0.0` (`2026-12-26`)
-- **DOI:** [`10.5281/zenodo.25662827`](https://doi.org/10.5281/zenodo.25662827) (Concept DOI [`10.5281/zenodo.25662826`](https://doi.org/10.5281/zenodo.25662826))
+- **Version:** `1.0.1` (`2026-12-26`)
+- **DOI:** [`10.5281/zenodo.25663180`](https://doi.org/10.5281/zenodo.25663180) (Concept DOI [`10.5281/zenodo.25662826`](https://doi.org/10.5281/zenodo.25662826))
 - **License:** Apache-2.0
 
 ## Contribution Category
